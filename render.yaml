@@ -1,0 +1,14 @@
+# Orbit-маяк на Render (бесплатный план).
+# Способ: New Web Service → Connect this repo → выбери эту папку (Root Directory)
+# Стартовая команда берётся отсюда автоматически.
+services:
+  - type: web
+    name: orbit-mayak
+    runtime: python
+    rootDir: .
+    buildCommand: ""
+    startCommand: python server.py
+    plan: free
+    envVars:
+      - key: PORT
+        value: "10000"
