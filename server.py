@@ -11,8 +11,39 @@ import json
 import os
 import socketserver
 import threading
+import urllib.parse
 
 from netserver import NetRoutes, NET_PORT, net_prune_loop
+
+# ================= СТАТИКА: приложение Orbit (телефон/браузер) =================
+# Маяк отдаёт и сам фронтенд: https://orbit-mayak.onrender.com — это и есть
+# веб-версия Orbit (P2P-чат с серверами, звонками, файлами). Контент по-прежнему
+# идёт P2P — маяк только сигналинг + раздача страницы.
+WWW_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "www")
+
+_MIME = {
+    ".html": "text/html; charset=utf-8",
+    ".js": "application/javascript; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".webmanifest": "application/manifest+json; charset=utf-8",
+    ".png": "image/png",
+    ".svg": "image/svg+xml",
+    ".css": "text/css; charset=utf-8",
+    ".ico": "image/x-icon",
+    ".txt": "text/plain; charset=utf-8",
+    ".mp3": "audio/mpeg",
+    ".woff2": "font/woff2",
+}
+
+
+def _www_path(path):
+    """Безопасный путь внутри www — без выхода за пределы (path traversal)."""
+    root = os.path.normpath(WWW_DIR)
+    p = urllib.parse.unquote(path.split("?")[0]).lstrip("/") or "index.html"
+    full = os.path.normpath(os.path.join(root, p))
+    if full != root and not full.startswith(root + os.sep):
+        return None
+    return full if os.path.isfile(full) else None
 
 
 class MayakHandler(NetRoutes, http.server.BaseHTTPRequestHandler):
@@ -51,6 +82,29 @@ class MayakHandler(NetRoutes, http.server.BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
+        # Сначала — статика приложения (телефон/браузер открывает / и получает Orbit).
+        fpath = _www_path(self.path)
+        if fpath:
+            ext = os.path.splitext(fpath)[1].lower()
+            try:
+                with open(fpath, "rb") as f:
+                    body = f.read()
+            except Exception:
+                body = b""
+            base = os.path.basename(fpath)
+            # index.html и sw.js всегда свежие (автообновление), иконки — с кэшем.
+            if base in ("index.html", "sw.js", "manifest.webmanifest"):
+                cc = "no-cache"
+            else:
+                cc = "public, max-age=86400"
+            self.send_response(200)
+            self.send_header("Content-Type", _MIME.get(ext, "application/octet-stream"))
+            self.send_header("Cache-Control", cc)
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         return self._json({
             "ok": True,
             "service": "orbit-mayak",
@@ -63,6 +117,7 @@ class MayakHandler(NetRoutes, http.server.BaseHTTPRequestHandler):
                 "POST /api/net-poll     {nick}",
             ],
             "note": "контент всегда P2P — маяк передаёт только offer/answer и пульс",
+            "web": "Открой / в браузере — это веб-версия Orbit (PWA).",
         })
 
     def do_POST(self):
