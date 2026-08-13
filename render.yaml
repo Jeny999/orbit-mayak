@@ -6,9 +6,11 @@ services:
     name: orbit-mayak
     runtime: python
     rootDir: .
-    buildCommand: ""
+    # Сборка = no-op: у маяка НЕТ зависимостей (только стандартная библиотека).
+    # "true" — всегда успешная команда, чтобы Render НЕ запускал дефолтный
+    # `pip install -r requirements.txt` и не падал, если файла нет в корне.
+    buildCommand: "true"
     startCommand: python server.py
     plan: free
-    envVars:
-      - key: PORT
-        value: "10000"
+    # PORT НЕ задаём вручную: Render сам впрыскивает PORT в окружение,
+    # а server.py читает os.environ["PORT"] и слушает 0.0.0.0:PORT.
