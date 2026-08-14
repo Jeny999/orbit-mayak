@@ -33,6 +33,20 @@ NET_USERS = {}            # nick.lower() -> {nick, ip, port, lastSeen} — то�
 NET_LAST = {}             # nick.lower() -> {nick, lastSeen} — история офлайн (для «в сети N мин назад»)
 NET_QUEUES = {}           # nick.lower() -> [{type, from, data, ts}]
 NET_LOCK = threading.Lock()
+# ——— комнаты звонков (mesh до 10 человек) ———
+# room_id -> {name, owner, participants: {nick.lower(): nick}, createdAt}
+# Маяк хранит ТОЛЬКО состав комнаты (кто в ней). Медиа/текст звонка по-прежнему
+# идут P2P — маяк передаёт крошечные offer/answer/ice между участниками через
+# обычный net-send/net-poll (типы call-offer/call-answer/call-ice).
+NET_CALLS = {}
+CALL_MAX_PARTICIPANTS = 10
+CALL_TTL = 4 * 3600        # сек — комната без действий вымирает сама
+
+
+def _call_room_id():
+    import random
+    import string
+    return "".join(random.choice(string.ascii_uppercase + string.digits) for _ in range(6))
 # по одному Condition на ник (общий lock NET_LOCK): net_send будит только
 # long-poll цели, а не всех абонентов сразу — без «thundering herd».
 NET_CONDS = {}
@@ -69,6 +83,10 @@ def _prune(now=None):
         old = [k for k, v in NET_LAST.items() if now - v.get("lastSeen", 0) > NET_LAST_KEEP]
         for k in old:
             NET_LAST.pop(k, None)
+        # комнаты звонков без действий — вымирают сами
+        dead_calls = [r for r, c in NET_CALLS.items() if now - c.get("lastAct", 0) > CALL_TTL]
+        for r in dead_calls:
+            NET_CALLS.pop(r, None)
 
 
 def net_prune_loop():
@@ -138,6 +156,13 @@ class NetRoutes:
                 NET_LAST[nick.lower()] = {"nick": nick, "lastSeen": now}
             NET_QUEUES.pop(nick.lower(), None)
             NET_CONDS.pop(nick.lower(), None)
+            # выходим из всех комнат звонков, где был абонент
+            for rid in list(NET_CALLS.keys()):
+                c = NET_CALLS[rid]
+                if nick.lower() in c["participants"]:
+                    c["participants"].pop(nick.lower(), None)
+                    if not c["participants"]:
+                        NET_CALLS.pop(rid, None)
         return self._json({"ok": True, "now": now})
 
     def net_heartbeat(self, body):
@@ -232,10 +257,93 @@ class NetRoutes:
             NET_QUEUES[key] = []
         return self._json({"ok": True, "msgs": q})
 
+    # ——— комнаты звонков (состав комнаты на маяке, медиа P2P) ———
+
+    def call_create(self, body):
+        nick = _clean_nick(body.get("nick"))
+        if not nick:
+            return self._json({"ok": False, "error": "пустой ник"})
+        name = str(body.get("name") or "Звонок")[:40]
+        now = time.time()
+        with NET_LOCK:
+            for _ in range(20):
+                room = _call_room_id()
+                if room not in NET_CALLS:
+                    break
+            NET_CALLS[room] = {
+                "name": name, "owner": nick.lower(),
+                "participants": {nick.lower(): nick},
+                "createdAt": now, "lastAct": now,
+            }
+        return self._json({"ok": True, "room": room, "name": name})
+
+    def call_join(self, body):
+        nick = _clean_nick(body.get("nick"))
+        room = str(body.get("room") or "")
+        if not nick or not room:
+            return self._json({"ok": False, "error": "нужны nick и room"})
+        now = time.time()
+        with NET_LOCK:
+            c = NET_CALLS.get(room)
+            if not c:
+                return self._json({"ok": False, "error": "комнаты нет или она закрылась"})
+            c["lastAct"] = now
+            c["participants"][nick.lower()] = nick
+            if len(c["participants"]) > CALL_MAX_PARTICIPANTS:
+                c["participants"].pop(nick.lower(), None)
+                return self._json({"ok": False, "error": "комната заполнена (%d мест)" % CALL_MAX_PARTICIPANTS})
+            parts = list(c["participants"].values())
+            others = [n for n in parts if n.lower() != nick.lower()]
+        # сообщаем остальным, что зашёл новый участник — они поднимут с ним P2P
+        for o in others:
+            self._queue_raw(o, "call-join", nick, {"room": room, "name": c["name"], "participants": parts})
+        return self._json({"ok": True, "room": room, "name": c["name"], "participants": parts})
+
+    def call_leave(self, body):
+        nick = _clean_nick(body.get("nick"))
+        room = str(body.get("room") or "")
+        if not nick or not room:
+            return self._json({"ok": False, "error": "нужны nick и room"})
+        now = time.time()
+        with NET_LOCK:
+            c = NET_CALLS.get(room)
+            if not c:
+                return self._json({"ok": True})
+            c["participants"].pop(nick.lower(), None)
+            if not c["participants"]:
+                NET_CALLS.pop(room, None)
+                return self._json({"ok": True, "closed": True})
+            parts = list(c["participants"].values())
+            others = [n for n in parts if n.lower() != nick.lower()]
+        for o in others:
+            self._queue_raw(o, "call-leave", nick, {"room": room, "participants": parts})
+        return self._json({"ok": True})
+
+    def call_participants(self, body):
+        room = str(body.get("room") or "")
+        with NET_LOCK:
+            c = NET_CALLS.get(room)
+            if not c:
+                return self._json({"ok": False, "error": "комнаты нет"})
+            parts = list(c["participants"].values())
+        return self._json({"ok": True, "room": room, "name": c.get("name", "Звонок"), "participants": parts})
+
+    def _queue_raw(self, to, typ, frm, data):
+        """Положить сообщение в очередь абонента (внутренняя рассылка комнат)."""
+        key = to.lower()
+        with NET_LOCK:
+            NET_QUEUES.setdefault(key, []).append({
+                "type": typ, "from": frm, "data": data or {}, "ts": time.time(),
+            })
+            cond = _cond(key)
+        with cond:
+            cond.notify_all()
+
     def net_status(self):
         with NET_LOCK:
             online = len(NET_USERS)
+            rooms = len(NET_CALLS)
         return self._json({
-            "ok": True, "service": "orbit-mayak", "online": online,
+            "ok": True, "service": "orbit-mayak", "online": online, "rooms": rooms,
             "note": "контент всегда P2P — маяк передаёт только offer/answer и пульс",
         })
