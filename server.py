@@ -125,6 +125,7 @@ class MayakHandler(NetRoutes, http.server.BaseHTTPRequestHandler):
         b = self._read_body()
         routes = {
             "/api/net-announce": lambda: self.net_announce(b),
+            "/api/net-bye": lambda: self.net_bye(b),
             "/api/net-heartbeat": lambda: self.net_heartbeat(b),
             "/api/net-peers": lambda: self.net_peers(b),
             "/api/net-locate": lambda: self.net_locate(b),
