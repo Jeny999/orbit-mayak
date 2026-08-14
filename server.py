@@ -131,6 +131,10 @@ class MayakHandler(NetRoutes, http.server.BaseHTTPRequestHandler):
             "/api/net-locate": lambda: self.net_locate(b),
             "/api/net-send": lambda: self.net_send(b),
             "/api/net-poll": lambda: self.net_poll(b),
+            "/api/call-create": lambda: self.call_create(b),
+            "/api/call-join": lambda: self.call_join(b),
+            "/api/call-leave": lambda: self.call_leave(b),
+            "/api/call-participants": lambda: self.call_participants(b),
         }
         if p == "/":
             return self.do_GET()
