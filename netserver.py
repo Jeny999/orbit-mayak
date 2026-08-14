@@ -27,11 +27,24 @@ NET_PORT = 19100          # порт standalone-сервера (Render пере�
 NET_STALE = 45            # сек — после этого абонент без пульса считается оффлайн
 NET_POLL_WAIT = 25        # сек — максимум, сколько long-poll ждёт сообщения
 NET_NICK_MAX = 24
+NET_LAST_KEEP = 7*24*3600 # сек — сколько храним lastSeen офлайн-абонентов для метки «видел(а) недавно»
 
-NET_USERS = {}            # nick.lower() -> {nick, ip, port, lastSeen}
+NET_USERS = {}            # nick.lower() -> {nick, ip, port, lastSeen} — только онлайн
+NET_LAST = {}             # nick.lower() -> {nick, lastSeen} — история офлайн (для «в сети N мин назад»)
 NET_QUEUES = {}           # nick.lower() -> [{type, from, data, ts}]
 NET_LOCK = threading.Lock()
-NET_COND = threading.Condition(NET_LOCK)
+# по одному Condition на ник (общий lock NET_LOCK): net_send будит только
+# long-poll цели, а не всех абонентов сразу — без «thundering herd».
+NET_CONDS = {}
+
+
+def _cond(nick):
+    """Condition для ника. Вызывать, держа NET_LOCK (создание — под тем же локом)."""
+    c = NET_CONDS.get(nick)
+    if c is None:
+        c = threading.Condition(NET_LOCK)
+        NET_CONDS[nick] = c
+    return c
 
 
 def _clean_nick(raw):
@@ -40,12 +53,22 @@ def _clean_nick(raw):
 
 
 def _prune(now=None):
+    """Вычёркивает тех, кто перестал слать пульс. Их lastSeen НЕ выбрасывается —
+    уходит в NET_LAST (история офлайн), чтобы метка «в сети N мин назад»
+    пережила перезапуск приложения у обеих сторон."""
     now = now or time.time()
     with NET_LOCK:
         dead = [k for k, v in NET_USERS.items() if now - v.get("lastSeen", 0) > NET_STALE]
         for k in dead:
-            NET_USERS.pop(k, None)
+            u = NET_USERS.pop(k, None)
+            if u:
+                NET_LAST[k] = {"nick": u["nick"], "lastSeen": u.get("lastSeen", now)}
             NET_QUEUES.pop(k, None)
+            NET_CONDS.pop(k, None)
+        # историю офлайн тоже чистим, но по большому сроку (7 суток)
+        old = [k for k, v in NET_LAST.items() if now - v.get("lastSeen", 0) > NET_LAST_KEEP]
+        for k in old:
+            NET_LAST.pop(k, None)
 
 
 def net_prune_loop():
@@ -91,9 +114,31 @@ class NetRoutes:
             NET_USERS[nick.lower()] = {
                 "nick": nick, "ip": ip, "port": port,
                 "lastSeen": time.time(),
+                "game": body.get("game") or None,
+                "gameSince": body.get("gameSince") or 0,
+                "status_text": body.get("status_text") or None,
+                "away": bool(body.get("away")),
+                "awaySince": body.get("awaySince") or 0,
             }
+            NET_LAST[nick.lower()] = {"nick": nick, "lastSeen": time.time()}
         # свой публичный адрес возвращаем абоненту: «твой IP такой-то, порт такой-то»
         return self._json({"ok": True, "ip": ip, "port": port, "stale": NET_STALE})
+
+    def net_bye(self, body):
+        """Абонент закрыл приложение — сразу помечаем оффлайн, и другие получают
+        честный ответ (последний известный lastSeen остаётся в NET_LAST для
+        метки «в сети N мин назад»)."""
+        nick = _clean_nick(body.get("nick"))
+        if not nick:
+            return self._json({"ok": False})
+        now = time.time()
+        with NET_LOCK:
+            u = NET_USERS.pop(nick.lower(), None)
+            if u:
+                NET_LAST[nick.lower()] = {"nick": nick, "lastSeen": now}
+            NET_QUEUES.pop(nick.lower(), None)
+            NET_CONDS.pop(nick.lower(), None)
+        return self._json({"ok": True, "now": now})
 
     def net_heartbeat(self, body):
         nick = _clean_nick(body.get("nick"))
@@ -103,6 +148,7 @@ class NetRoutes:
             u = NET_USERS.get(nick.lower())
             if u:
                 u["lastSeen"] = time.time()
+                NET_LAST[nick.lower()] = {"nick": nick, "lastSeen": u["lastSeen"]}
             else:
                 return self._json({"ok": False, "error": "сначала announce"})
         return self._json({"ok": True, "now": time.time()})
@@ -111,24 +157,39 @@ class NetRoutes:
 
     def net_peers(self, body=None):
         now = time.time()
-        _prune(now)
+        # запросные хендлеры не гоняют O(n) _prune: фильтр по lastSeen ниже уже
+        # отсекает просроченных, а уборку делает фоновый цикл каждые 15с
         with NET_LOCK:
-            peers = [{"nick": u["nick"], "ip": u["ip"], "port": u["port"]}
+            peers = [{"nick": u["nick"], "ip": u["ip"], "port": u["port"],
+                      "lastSeen": u.get("lastSeen", now),
+                      "game": u.get("game"), "gameSince": u.get("gameSince", 0),
+                      "status_text": u.get("status_text"), "away": u.get("away", False),
+                      "awaySince": u.get("awaySince", 0)}
                      for u in NET_USERS.values() if now - u.get("lastSeen", 0) <= NET_STALE]
-        return self._json({"ok": True, "peers": peers})
+            # офлайн-история: кто был в сети за последние 7 суток — для метки
+            # «в сети N мин назад» даже после перезапуска приложения
+            offline = [{"nick": v["nick"], "lastSeen": v["lastSeen"]}
+                       for v in NET_LAST.values() if now - v.get("lastSeen", 0) <= NET_LAST_KEEP]
+        return self._json({"ok": True, "peers": peers, "offline": offline})
 
     def net_locate(self, body):
         nick = _clean_nick(body.get("nick"))
         if not nick:
             return self._json({"ok": False, "error": "пустой ник"})
-        _prune()
+        now = time.time()
         with NET_LOCK:
             u = NET_USERS.get(nick.lower())
-            if not u:
-                return self._json({"ok": False, "error": "абонент не в сети"})
-            info = {"nick": u["nick"], "ip": u["ip"], "port": u["port"],
-                    "lastSeen": u.get("lastSeen", 0)}
-        return self._json({"ok": True, **info})
+            if u and now - u.get("lastSeen", 0) <= NET_STALE:
+                return self._json({"ok": True, "nick": u["nick"], "ip": u["ip"], "port": u["port"],
+                                   "lastSeen": u.get("lastSeen", 0), "online": True})
+            # офлайн: последний известный адрес и время — приложение поднимет
+            # канал, как только абонент вернётся, а метка «в сети N мин назад»
+            # будет точной сразу после перезапуска
+            last = NET_LAST.get(nick.lower())
+            if last and now - last.get("lastSeen", 0) <= NET_LAST_KEEP:
+                return self._json({"ok": True, "nick": last["nick"],
+                                   "lastSeen": last["lastSeen"], "online": False})
+            return self._json({"ok": False, "error": "абонент не в сети"})
 
     # ——— передача offer/answer (store-and-forward, без контента) ———
 
@@ -141,35 +202,37 @@ class NetRoutes:
         data = body.get("data")
         if data is None:
             data = {}
-        with NET_COND:
-            NET_QUEUES.setdefault(to.lower(), []).append({
+        key = to.lower()
+        with NET_LOCK:
+            NET_QUEUES.setdefault(key, []).append({
                 "type": typ, "from": frm, "data": data, "ts": time.time(),
             })
-            NET_COND.notify_all()
+            cond = _cond(key)
+        with cond:
+            # будим только long-poll цели (условие её ника), а не всех абонентов
+            cond.notify_all()
         return self._json({"ok": True})
 
     def net_poll(self, body):
         """Long-poll: отвечает сразу, если в очереди абонента есть сообщения,
-        иначе держит запрос до NET_POLL_WAIT секунд (спит на condition — без
-        лишней нагрузки на бесплатный сервер)."""
+        иначе держит запрос до NET_POLL_WAIT секунд (спит на своём Condition —
+        без лишней нагрузки на бесплатный сервер)."""
         nick = _clean_nick(body.get("nick"))
         if not nick:
             return self._json({"ok": False, "error": "пустой ник"})
-        _prune()
-        with NET_COND:
-            q = NET_QUEUES.setdefault(nick.lower(), [])
+        key = nick.lower()
+        with NET_LOCK:
+            cond = _cond(key)
+            q = NET_QUEUES.setdefault(key, [])
             if q:
-                out = q
-                NET_QUEUES[nick.lower()] = []
-                return self._json({"ok": True, "msgs": out})
-            NET_COND.wait(timeout=NET_POLL_WAIT)
-            q = NET_QUEUES.setdefault(nick.lower(), [])
-            out = q
-            NET_QUEUES[nick.lower()] = []
-        return self._json({"ok": True, "msgs": out})
+                NET_QUEUES[key] = []
+                return self._json({"ok": True, "msgs": q})
+            cond.wait(timeout=NET_POLL_WAIT)
+            q = NET_QUEUES.setdefault(key, [])
+            NET_QUEUES[key] = []
+        return self._json({"ok": True, "msgs": q})
 
     def net_status(self):
-        _prune()
         with NET_LOCK:
             online = len(NET_USERS)
         return self._json({
