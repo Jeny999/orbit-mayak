@@ -123,10 +123,17 @@
   .frRow:hover{background:var(--hover);color:var(--text)}
   .frRow.active{background:var(--active);color:#fff}
   .frRow .av{width:28px;height:28px;border-radius:50%;flex:none;position:relative;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;overflow:hidden}
+  .frRow .gIc{width:30px;height:30px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#0b0d12}
   .frRow .av img{width:100%;height:100%;object-fit:cover}
   .frRow .st{position:absolute;bottom:0;right:0;width:10px;height:10px;border-radius:50%;border:2px solid var(--bg2)}
   .frRow .st.on{background:var(--green)} .frRow .st.off{background:var(--faint)}
   .frRow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+  .frRow .frMain{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+  .frRow .frMain .nm{flex:none}
+  .frRow .gline{font-size:10.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:1px}
+  .chipSt{border:1px solid var(--line);background:var(--bg3);color:var(--muted);border-radius:999px;padding:6px 13px;font-size:12px;cursor:pointer}
+  .chipSt:hover{border-color:var(--acc1);color:var(--acc1)}
+  .chipSt.sel{border-color:var(--acc1);background:rgba(34,211,238,.12);color:var(--acc1);font-weight:600}
   .frRow .badge{background:var(--red);color:#fff;font-size:10px;font-weight:700;border-radius:9px;padding:1px 7px;flex:none}
   .frRow.new{color:var(--acc1)}
   .miniBtn{flex:none;width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--muted);background:transparent}
@@ -288,7 +295,33 @@
   .netDot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
   .netDot.on{background:var(--green)}
   .netDot.off{background:#f87171}
-  #netBanner{display:none;align-items:center;gap:8px;padding:6px 14px;font-size:12px;line-height:1.4;color:#fca5a5;background:rgba(248,113,113,.07);border-bottom:1px solid var(--line);cursor:pointer}
+  .netDot.warn{background:var(--amber)}
+  #netBanner{display:none;align-items:center;gap:8px;padding:6px 14px;font-size:12px;line-height:1.4;color:#fca5a5;background:rgba(248,113,113,.07);border-bottom:1px solid var(--line)}
+  #netBanner .nbBtn{border:1px solid rgba(252,165,165,.4);background:transparent;color:#fca5a5;border-radius:999px;padding:2px 11px;font-size:11.5px;cursor:pointer;flex:none}
+  #netBanner .nbBtn:hover{background:rgba(252,165,165,.12)}
+  #netBanner .nbX{background:none;border:none;color:#fca5a5;opacity:.7;font-size:13px;cursor:pointer;padding:2px 4px;flex:none;margin-left:auto}
+  #netBanner .nbX:hover{opacity:1}
+  #netBanner span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* индикатор связи с сервером в шапке чата */
+  .srvBadge{display:inline-flex;align-items:center;gap:6px;flex:none;font-size:11.5px;font-weight:600;color:var(--faint);padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg1);cursor:pointer;transition:border-color .15s}
+  .srvBadge:hover{border-color:var(--acc1)}
+  .srvBadge .dot{width:8px;height:8px;border-radius:50%;flex:none}
+  .srvBadge .dot.on{background:var(--green)}
+  .srvBadge .dot.off{background:#f87171}
+  .srvBadge .dot.warn{background:var(--amber)}
+  .roomCodeBox{margin-top:10px;border:1px dashed var(--line);border-radius:12px;padding:12px;text-align:center;background:var(--bg1)}
+  .roomCodeBox .roomCode{font-size:24px;font-weight:800;letter-spacing:6px;color:var(--acc1);font-family:ui-monospace,monospace}
+  .roomCodeBox .roomMembers{color:var(--faint);font-size:12.5px;margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  .rmChip{display:inline-flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--line);border-radius:20px;padding:3px 11px 3px 4px;font-size:12px;font-weight:600;color:var(--fg)}
+  .rmChip .rmAv{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;overflow:hidden;flex:none}
+  .rmChip .rmAv img{width:100%;height:100%;object-fit:cover}
+  /* группы: пикер участников в модалке создания */
+  .grpPick{display:flex;flex-direction:column;gap:2px;max-height:240px;overflow-y:auto;margin-top:6px}
+  .grpPickRow{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:10px;cursor:pointer;font-size:13.5px}
+  .grpPickRow:hover{background:var(--hover)}
+  .grpPickRow input{width:16px;height:16px;accent-color:var(--acc1);flex:none}
+  .grpPickRow .av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;overflow:hidden;flex:none}
+  .grpPickRow .av img{width:100%;height:100%;object-fit:cover}
   #meBar .av{width:32px;height:32px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:12px;overflow:hidden}
   #meBar .av img{width:100%;height:100%;object-fit:cover}
   #meBar .me{min-width:0;flex:1;cursor:pointer;padding:3px 6px;border-radius:8px}
@@ -304,6 +337,18 @@
   /* ============ МОДАЛКИ ============ */
   #overlay{position:fixed;inset:0;background:rgba(5,7,12,.66);backdrop-filter:blur(3px);display:none;z-index:70;align-items:flex-start;justify-content:center;padding:9vh 16px 16px;overflow-y:auto}
   #overlay.open{display:flex}
+  /* «Нет связи с маяком» — полноэкранная заглушка с переключением на резерв */
+  #netDown{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 30%, rgba(20,26,38,.94), rgba(6,9,15,.99))}
+  #netDown.open{display:flex}
+  #netDown .ndCard{max-width:420px;width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:26px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.55)}
+  #netDown .ndIcon{width:62px;height:62px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(242,103,95,.13);color:var(--red)}
+  #netDown h2{margin:0 0 6px;font-size:20px}
+  #netDown p{margin:0 0 14px;color:var(--faint);font-size:13.5px;line-height:1.55}
+  #netDown .ndAddr{font-size:12px;color:var(--muted);word-break:break-all;margin-bottom:16px}
+  #netDown .ndBtns{display:flex;flex-direction:column;gap:8px}
+  #netDown .ndBtns .btn{width:100%;justify-content:center}
+  /* профиль: строка «играет в…» и действия */
+  .gameRow{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:var(--bg3)}
   .modal{background:var(--bg2);border:1px solid var(--line);border-radius:18px;width:100%;max-width:520px;
     box-shadow:0 24px 70px rgba(0,0,0,.55);animation:pop .18s ease}
   @keyframes pop{from{transform:translateY(14px) scale(.97);opacity:0}to{transform:none;opacity:1}}
@@ -402,6 +447,42 @@
 
   /* ============ ЗВОНОК (компактное плавающее окно у чата) ============ */
   #callWindow{position:fixed;right:16px;bottom:16px;width:min(380px,94vw);max-height:min(560px,88vh);background:rgba(13,16,22,.94);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 60px rgba(0,0,0,.55);z-index:60;display:none;flex-direction:column;overflow:hidden}
+  /* ВХОДЯЩИЙ ЗВОНОК — полноэкранный экран как на телефоне, поверх всего */
+  #incomingCall{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 22%, rgba(26,38,58,.96) 0%, rgba(5,8,14,.99) 62%);backdrop-filter:blur(8px)}
+  #incomingCall.open{display:flex}
+  .inCallCard{width:min(380px,100%);height:100%;background:transparent;border:none;box-shadow:none;padding:max(24px,env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+  /* пульсирующие кольца вокруг аватара — как в телефонном звонке */
+  .inAvWrap{position:relative;margin:0 0 22px;width:150px;height:150px;display:flex;align-items:center;justify-content:center}
+  .inAvWrap::before,.inAvWrap::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(43,217,124,.55);animation:inRing 2s ease-out infinite}
+  .inAvWrap::after{animation-delay:1s}
+  @keyframes inRing{0%{transform:scale(.9);opacity:.9}70%{transform:scale(1.55);opacity:0}100%{opacity:0}}
+  .inCallCard .bigAv{width:150px;height:150px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:800;color:#fff;overflow:hidden;position:relative;z-index:1;border:3px solid rgba(255,255,255,.14);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+  .inCallCard .bigAv img{width:100%;height:100%;object-fit:cover}
+  .inCallCard .inName{font-weight:800;font-size:26px;letter-spacing:.2px}
+  .inCallCard .inTag{margin-top:4px}
+  .inCallCard .inSub{color:var(--faint);font-size:14px;display:flex;align-items:center;gap:8px;margin-top:8px}
+  .inCallCard .inSub .dot{width:10px;height:10px;border-radius:50%;background:var(--green);animation:pulse 1.1s infinite}
+  .inCallCard .inSub .dot.amber{background:var(--amber)}
+  .inCallCard .inRoom{color:var(--acc1);font-size:13px;font-weight:600;margin-top:6px}
+  .inCallBtns{display:flex;gap:34px;margin-top:auto;padding-top:34px;width:100%;justify-content:center;align-items:flex-start}
+  .inCallBtns button{display:flex;flex-direction:column;align-items:center;gap:10px;background:none;border:none;color:var(--faint);font-size:12.5px;cursor:pointer}
+  .inCallBtns .icWrap{width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 28px rgba(0,0,0,.45);transition:transform .12s}
+  .inCallBtns button:active .icWrap{transform:scale(.94)}
+  .inCallBtns .icWrap .ic-svg{width:28px;height:28px}
+  .inCallBtns .decl .icWrap{background:var(--red)}
+  .inCallBtns .decl .icWrap .ic-svg{transform:rotate(135deg);color:#fff}
+  .inCallBtns .acc .icWrap{background:var(--green)}
+  .inCallBtns .acc .icWrap .ic-svg{color:#06110a}
+  .inCallBtns button:hover .icWrap{filter:brightness(1.12)}
+  .inCallMini{margin-top:16px;background:none;border:none;color:var(--faint);font-size:12.5px;cursor:pointer;text-decoration:underline}
+  .inCallMini:hover{color:var(--text)}
+  /* на телефоне — аватар крупнее, кнопки ещё больше */
+  @media (max-width:560px){
+    .inAvWrap{width:184px;height:184px;margin-bottom:26px}
+    .inCallCard .bigAv{width:184px;height:184px;font-size:64px}
+    .inCallBtns .icWrap{width:76px;height:76px}
+    .inCallCard .inName{font-size:29px}
+  }
   #callWindow.open{display:flex}
   .callCard{display:flex;flex-direction:column;height:100%;width:100%;background:transparent;border:none;box-shadow:none;overflow:hidden}
   .callHead{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);cursor:grab;user-select:none}
@@ -431,6 +512,25 @@
   #shareTile .fs{position:absolute;bottom:8px;right:8px;width:30px;height:30px;border-radius:9px;background:rgba(11,13,18,.85);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:#fff}
   #shareTile .fs:hover{background:var(--hover);border-color:var(--acc1);color:var(--acc1)}
   #shareTile .fs .ic-svg{width:15px;height:15px}
+  /* переключатель экранов в комнате: показывается только один, остальные — чипы */
+  #roomShareSwitcher{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:rgba(11,13,18,.6);border:1px solid var(--line);border-radius:12px;margin:0 0 10px}
+  #roomShareSwitcher.hidden{display:none}
+  #roomShareSwitcher .swLabel{font-size:10.5px;font-weight:700;letter-spacing:.6px;color:var(--faint);text-transform:uppercase}
+  #roomShareSwitcher .swChip{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--txt);font-size:11.5px;padding:4px 10px;border-radius:20px;cursor:pointer;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #roomShareSwitcher .swChip.on{background:var(--grad);color:#fff;border-color:transparent;font-weight:700}
+  #roomShareSwitcher .swChip:hover:not(.on){border-color:var(--acc1);color:var(--acc1)}
+  /* полноэкранный просмотр трансляции (работает и на телефоне, где нет requestFullscreen) */
+  #shareOverlay{position:fixed;inset:0;z-index:100000;background:#000;display:flex;align-items:center;justify-content:center}
+  #shareOverlay.hidden{display:none}
+  #shareOverlayVideo{width:100%;height:100%;object-fit:contain;background:#000}
+  #shareOverlay .soBar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:linear-gradient(rgba(0,0,0,.75),transparent);color:#fff;font-size:12.5px;font-weight:700;letter-spacing:.5px;z-index:2}
+  #shareOverlay .soBar .soLive{display:flex;align-items:center;gap:7px}
+  #shareOverlay .soBar .dot{width:8px;height:8px;border-radius:50%;background:var(--red);animation:pulse 1.2s infinite}
+  #shareOverlay .soBar button{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  #shareOverlay .soBar button:hover{background:rgba(255,255,255,.22)}
+  #shareOverlay .soBar .ic-svg{width:16px;height:16px}
+  /* бейдж «ЭКРАН» на плитке участника, который транслирует */
+  .cTile .scrBadge{position:absolute;top:6px;left:6px;background:var(--red);color:#fff;font-size:8.5px;font-weight:800;letter-spacing:.6px;padding:2px 6px;border-radius:10px}
   #callGrid{display:flex;flex-direction:column;gap:8px}
   .cTile{position:relative;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--bg1);border:1px solid var(--line);text-align:left}
   .cTile .av{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:16px;overflow:hidden;flex:none;transition:box-shadow .15s}
@@ -580,6 +680,8 @@
   .toast{background:#20273a;border:1px solid #313c58;color:var(--text);padding:10px 18px;border-radius:12px;font-size:13.5px;
     box-shadow:0 10px 30px rgba(0,0,0,.5);animation:pop .18s ease;max-width:90vw}
   .toast b{color:var(--acc1)}
+  .toast .taBtn{display:inline-block;margin-left:10px;background:var(--green);color:#06110a;border:none;border-radius:20px;padding:4px 12px;font-size:12px;font-weight:700;cursor:pointer;vertical-align:1px}
+  .toast .taBtn:hover{filter:brightness(1.12)}
 
   #demoBadge{position:fixed;top:12px;right:12px;z-index:40;background:rgba(11,13,18,.85);border:1px solid var(--line);
     color:var(--faint);font-size:11px;font-weight:700;letter-spacing:.5px;padding:5px 12px;border-radius:20px;backdrop-filter:blur(4px)}
@@ -635,10 +737,34 @@
     #chatHead .tools .tool{width:34px;height:34px}
     #dmCallBtn span{display:none}
     #callWindow{inset:0;width:100vw;max-height:none;height:100dvh;border-radius:0;border:none;right:0;bottom:0}
+    /* звонок на телефоне: крупные кнопки, участники крупнее, учёт нижнего жеста */
+    #callWindow .callControls{gap:9px;padding:12px 10px calc(14px + env(safe-area-inset-bottom))}
+    #callWindow .ccBtn{width:52px;height:52px}
+    #callWindow .ccBtn.leave{width:60px}
+    #callGrid{gap:10px}
+    #callWindow .cTile{padding:10px 11px}
+    #callWindow .cTile .av{width:48px;height:48px;font-size:18px}
+    #callWindow .callHead{padding:12px 14px;cursor:default}
   }
 </style>
 </head>
 <body>
+
+<!-- НЕТ СВЯЗИ С МАЯКОМ: основной сервер не отвечает → резерв/проверка -->
+<div id="netDown">
+  <div class="ndCard">
+    <div class="ndIcon"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m5 5 14 14"/></svg></div>
+    <h2>Нет связи с маяком</h2>
+    <p>Основной сервер не отвечает. Уже идущие чаты и звонки P2P продолжают работать; новые подключения поднимутся, как только связь вернётся.</p>
+    <div class="ndAddr">Сервер: <span id="netDownAddr"></span></div>
+    <div class="ndBtns">
+      <button class="btn primary" id="netDownRetry">Проверить снова</button>
+      <button class="btn ghost" id="netDownSwitch" style="display:none">Переключиться на резервный сервер</button>
+      <button class="btn ghost" id="netDownSetup" style="display:none">Настроить резервный сервер</button>
+      <button class="btn ghost" id="netDownHide" style="color:var(--faint)">Скрыть — остаться в чате</button>
+    </div>
+  </div>
+</div>
 
 <!-- ================= ЭКРАН АВТОРИЗАЦИИ ================= -->
 <div id="authScreen">
@@ -693,6 +819,7 @@
       <span class="hash" id="chHash">#</span>
       <span class="name" id="chName"></span>
       <span class="topic" id="chTopic"></span>
+      <span class="srvBadge" id="srvBadge" title="Связь с сервером-маяком — нажми для настроек сети"></span>
       <button class="dmCall" id="dmCallBtn" style="display:none" title="Позвонить в личном сообщении"><span class="ic-svg" data-ic="phone"></span>Позвонить</button>
       <div class="tools">
         <button class="tool" id="mobileMenu" title="Каналы и серверы" style="display:none"><span class="ic-svg" data-ic="menu"></span></button>
@@ -794,7 +921,33 @@
           <div style="font-size:17px;font-weight:700" id="profName"></div>
           <div style="font-size:12.5px;color:var(--faint)" id="profStatus"></div>
           <button class="btn ghost" id="avatarBtn" style="margin-top:8px;padding:6px 12px;font-size:12px">Загрузить фото</button>
+          <div id="profActions" style="display:none;margin-top:10px;gap:6px;flex-wrap:wrap"></div>
         </div>
+      </div>
+      <div class="gameRow" id="profGameRow" style="display:none;margin-top:12px;align-items:center;gap:10px">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--acc1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M6 11h4M8 9v4"/><circle cx="15.5" cy="10.5" r=".5"/><circle cx="17.5" cy="12.5" r=".5"/><rect x="2" y="7" width="20" height="10" rx="5"/></svg>
+        <div style="min-width:0"><div class="gameName" id="profGameName" style="font-size:13px;font-weight:600"></div><div class="gameDur" id="profGameDur" style="font-size:11.5px;color:var(--faint)"></div></div>
+      </div>
+      <div class="field" id="profGameEdit" style="display:none;margin-top:14px">
+        <label>Сейчас играю в…</label>
+        <p class="mNote" style="margin:0 0 6px">Друзья увидят это в твоём профиле: игра + сколько уже играешь. Показывается до тех пор, пока не очистишь.</p>
+        <div style="display:flex;gap:6px">
+          <input id="profGameInput" maxlength="40" placeholder="Название игры">
+          <button class="btn primary" id="profGameSave" style="flex:none;padding:7px 14px">Ок</button>
+          <button class="btn ghost" id="profGameClear" style="flex:none;padding:7px 10px" title="Перестать показывать">✕</button>
+        </div>
+      </div>
+      <div class="field" id="profStatusEdit" style="display:none;margin-top:14px">
+        <label>Статус</label>
+        <p class="mNote" style="margin:0 0 6px">Друзья видят его рядом с ником. Если 5 минут не трогать Orbit — он сам поставит «отошёл», пока не вернёшься.</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="chipSt" data-st="стримлю">Стримлю</button>
+          <button class="chipSt" data-st="отошёл">Отошёл</button>
+          <input id="profStatusInput" maxlength="40" placeholder="Свой статус…" style="flex:1;min-width:120px">
+          <button class="btn primary" id="profStatusSave" style="flex:none;padding:7px 14px">Ок</button>
+          <button class="btn ghost" id="profStatusClear" style="flex:none;padding:7px 10px" title="Убрать статус">✕</button>
+        </div>
+        <div id="profStatusCur" style="font-size:12px;color:var(--faint);margin-top:8px"></div>
       </div>
       <div class="field"><label>Твой тег у никнейма</label>
         <p class="mNote" style="margin:0 0 4px">Тег виден рядом с ником. Нажми на тег в чате — покажем серверы, где он есть.</p>
@@ -854,6 +1007,9 @@
           <button class="btn ghost" id="netTestBtn">Проверить</button>
         </div>
         <div class="upStatus" id="netStatus"></div>
+        <p class="mNote" style="margin:10px 0 4px">Резервный адрес — сюда приложение переключится, если основной не отвечает (твой Linux/VPS).</p>
+        <input id="netBackupInput" maxlength="300" placeholder="https://твой-сервер.trycloudflare.com">
+        <div class="upStatus" id="netBackupStatus"></div>
       </div>
       <div class="field" style="border-top:1px solid var(--line);padding-top:14px;margin-top:18px">
         <label>Обновления</label>
@@ -911,6 +1067,37 @@
     <div class="mBody">
       <p class="mNote">Выбери друга — начнём переписку 1 на 1.</p>
       <div id="newDMList"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="modalGroupCreate" style="max-width:420px">
+    <div class="mHead"><h3 id="grpModalTitle">Новая группа</h3><button class="x" data-close><span class="ic-svg" data-ic="x"></span></button></div>
+    <div class="mBody">
+      <p class="mNote" id="grpModalNote">Группа — общий чат с друзьями: переписка, групповые звонки, список участников. Не сервер с каналами — просто группа.</p>
+      <div class="field" id="grpNameField"><label>Название группы</label><input id="grpName" maxlength="24" placeholder="например: Семья / Игроки / Друзья"></div>
+      <div class="field"><label id="grpPickLabel">Участники (отметь, кого пригласить)</label><div id="grpMembersList" class="grpPick"></div></div>
+      <div class="mActions">
+        <button class="btn ghost" data-close>Отмена</button>
+        <button class="btn primary" id="grpCreateGo">Создать группу</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="modalGroupSet" style="max-width:420px">
+    <div class="mHead"><h3>Настройки группы</h3><button class="x" data-close><span class="ic-svg" data-ic="x"></span></button></div>
+    <div class="mBody">
+      <p class="mNote" id="grpSetNote"></p>
+      <div class="field"><label>Название</label><input id="grpSetName" maxlength="24"></div>
+      <div class="field"><label>Значок (буква)</label><input id="grpSetIcon" maxlength="2" style="width:76px;text-align:center;font-size:18px;font-weight:800"></div>
+      <div class="field"><label>Цвет</label><div class="colorRow" id="grpSetColors"></div></div>
+      <div class="mActions" style="justify-content:space-between">
+        <button class="btn danger" id="grpDeleteBtn">Удалить группу</button>
+        <button class="btn ghost" data-close>Отмена</button>
+        <button class="btn primary" id="grpSetSave">Сохранить</button>
+      </div>
+      <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px">
+        <button class="btn ghost" id="grpLeaveBtn" style="width:100%">Покинуть группу</button>
+      </div>
     </div>
   </div>
 
@@ -1048,9 +1235,10 @@
           <video id="shareVideo" autoplay playsinline muted style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>
         </div>
         <div class="rec"><span class="dot"></span>ТРАНСЛЯЦИЯ · <span id="shareModeTag"></span> · <span id="shareSpecs">—</span></div>
-        <button class="fs" id="shareFullscreen" title="Открыть на весь экран (как фото)"><span class="ic-svg" data-ic="expand"></span></button>
+        <button class="fs" id="shareFullscreen" title="Открыть на весь экран"><span class="ic-svg" data-ic="expand"></span></button>
         <button class="stop" id="shareStop"><span class="ic-svg" data-ic="stop"></span>Остановить</button>
       </div>
+      <div id="roomShareSwitcher" class="hidden"></div>
       <div id="callGrid"></div>
     </div>
     <div class="callControls">
@@ -1058,6 +1246,7 @@
       <button class="ccBtn" id="callDeaf" title="Приглушить звук"><span class="ic-svg" data-ic="phones"></span></button>
       <button class="ccBtn" id="callCam" title="Камера — видеозвонок"><span class="ic-svg" data-ic="video"></span></button>
       <button class="ccBtn" id="callShareBtn" title="Демонстрация экрана"><span class="ic-svg" data-ic="monitor"></span></button>
+      <button class="ccBtn" id="callInviteBtn" title="Пригласить в звонок (до 10 человек)"><span class="ic-svg" data-ic="plus"></span></button>
       <button class="ccBtn leave" id="callLeave" title="Покинуть звонок"><span class="ic-svg" data-ic="phone"></span></button>
     </div>
   </div>
@@ -1070,6 +1259,56 @@
 </div>
 
 <div id="callPill" class="hidden" title="Развернуть звонок"><span class="dot"></span><span class="txt" id="callPillText">Звонок</span></div>
+
+<!-- ============ ПОЛНЫЙ ЭКРАН ТРАНСЛЯЦИИ ============ -->
+<div id="shareOverlay" class="hidden">
+  <video id="shareOverlayVideo" autoplay playsinline muted></video>
+  <div class="soBar">
+    <span class="soLive"><span class="dot"></span>ТРАНСЛЯЦИЯ · <span id="shareOverlayTitle">Экран</span></span>
+    <button id="shareOverlayClose" title="Закрыть"><span class="ic-svg" data-ic="x"></span></button>
+  </div>
+</div>
+
+<!-- ============ ВХОДЯЩИЙ ЗВОНОК (по центру) ============ -->
+<div id="incomingCall">
+  <div class="inCallCard">
+    <div class="inAvWrap"><div class="bigAv" id="inCallAv">?</div></div>
+    <div class="inName" id="inCallName">Звонок</div>
+    <div class="inTag" id="inCallTag"></div>
+    <div class="inSub"><span class="dot" id="inCallDot"></span><span id="inCallSub">Входящий звонок…</span></div>
+    <div class="inRoom" id="inCallRoom" style="display:none"></div>
+    <div class="inCallBtns">
+      <button class="decl" id="inCallDecline" title="Отклонить"><span class="icWrap"><span class="ic-svg" data-ic="phone"></span></span>Отклонить</button>
+      <button class="acc" id="inCallAccept" title="Принять"><span class="icWrap"><span class="ic-svg" data-ic="phone"></span></span>Принять</button>
+    </div>
+    <button class="inCallMini" id="inCallMini">Свернуть в фон</button>
+  </div>
+</div>
+
+<!-- ============ КОМНАТА ЗВОНКА (приглашения, до 10 человек) ============ -->
+<div id="callRoomModal" class="modal" style="max-width:420px;display:none">
+  <div class="mHead"><h3>Комнатный звонок</h3><button class="x" data-close><span class="ic-svg" data-ic="x"></span></button></div>
+  <div class="mBody">
+    <p class="mNote">Создай комнату и пригласи друзей по нику — до <b>10 человек</b> в одном звонке (аудио и видео по P2P, маяк только сводит).</p>
+    <div style="display:flex;gap:8px;margin:12px 0">
+      <button class="btn primary" id="roomCreate" style="flex:1">Создать комнату</button>
+      <button class="btn ghost" id="roomCopy" style="flex:1">Скопировать код</button>
+    </div>
+    <div id="roomCodeBox" class="roomCodeBox" style="display:none">
+      <div class="roomCode"><span id="roomCodeVal">———</span></div>
+      <div class="roomMembers"><b>В комнате:</b> <span id="roomMembers">ты</span></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <input id="roomInviteNick" placeholder="Ник друга для приглашения" style="flex:1">
+      <button class="btn primary" id="roomInviteBtn">Пригласить</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <input id="roomJoinCode" placeholder="Или вставь код комнаты" style="flex:1">
+      <button class="btn ghost" id="roomJoinBtn">Войти</button>
+    </div>
+    <div id="roomErr" style="color:#fca5a5;font-size:12.5px;margin-top:8px"></div>
+  </div>
+</div>
 
 <div id="demoBadge"><i>●</i>АЛЬФА · P2P: связь напрямую компьютер ↔ компьютер · файлы и звонки идут по-настоящему</div>
 <div id="toasts"></div>
@@ -1258,12 +1497,14 @@ function renderSettings(){
   $("accBottoms").innerHTML = ACC_BOTTOM.map(o=>`<button class="${(ac.bottom||"none")===o[0]?"sel":""}" data-v="${o[0]}">${o[0]==="none"?"Нет":`<span class="ic-svg" style="width:15px;height:15px;vertical-align:-3px;margin-right:4px">${svgEl(o[0])}</span>${o[1]}`}</button>`).join("");
   $("accBottoms").querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{ ac.bottom=b.dataset.v; saveAccount(); renderSettings(); rerenderSelf(); });
   /* сервер-маяк: адрес, проверка */
-  $("netServerInput").value = netServer();
+  $("netServerInput").value = netServerMain();
   $("netServerInput").onchange = ()=>{
     netCfg.server = $("netServerInput").value.trim() || NET_SERVER_DEFAULT;
     netSave();
+    netMode = "main";
     netFails = 0;
     netUp = true;
+    netDownDismissed = false;
     renderNetUI();
     netBeat();
     $("netStatus").innerHTML = "Адрес сохранён — проверяю маяк…";
@@ -1274,6 +1515,12 @@ function renderSettings(){
     $("netStatus").innerHTML = (j && j.ok)
       ? `Маяк отвечает · сейчас онлайн: <b>${(j.peers||[]).length}</b>`
       : `Маяк не отвечает — проверь адрес и интернет`;
+  };
+  $("netBackupInput").value = netCfg.backup || "";
+  $("netBackupInput").onchange = ()=>{
+    netCfg.backup = $("netBackupInput").value.trim();
+    netSave();
+    $("netBackupStatus").innerHTML = netCfg.backup ? "Резервный адрес сохранён" : "Резервный адрес очищен";
   };
   /* автозагрузка при старте Windows (только настольная версия) */
   const asRow = $("autostartRow"), asChk = $("autostartChk");
@@ -1465,7 +1712,7 @@ const DEFAULT_STICKERS = [
 ];
 
 /* ME — текущий пользователь */
-let ME = { id:"me", name:"Женя", tagByServer:{orbit:"OWNER", rat:"ИССЛЕДОВАТЕЛЬ"}, avatar:null, g:["#22d3ee","#8b5cf6"] };
+let ME = { id:"me", name:"Женя", tagByServer:{orbit:"OWNER", rat:"ИССЛЕДОВАТЕЛЬ"}, avatar:null, g:["#22d3ee","#8b5cf6"], statusText:null };
 let stickers = DEFAULT_STICKERS.slice();
 let customTags = []; // {label,color,icon}
 
@@ -1482,9 +1729,12 @@ function saveAccount(){
     dms: DMS,
     incoming: INCOMING,
     servers: SERVERS,
+    groups: GROUPS,
+    groupUnread,
     ui: ME.ui||{},
     nickStyle: ME.nickStyle||{},
     avatarAcc: ME.avatarAcc||{},
+    statusText: ME.statusText||null,
     /* очередь сообщений переживает перезапуск; файлы — маленькие, с данными */
     pending: pendingP2PMsgs.slice(0, 400).map(m=>{
       if(m.type === "file" && m.file){
@@ -1507,7 +1757,7 @@ function saveAccount(){
 async function queueFileData(){
   if(isGuest) return;
   for(const m of pendingP2PMsgs){
-    if(m.type === "file" && m.file && !m.file._dataUrl && m.file.size > 0 && m.file.size <= 1.5*1024*1024){
+    if((m.type === "file" || m.type === "group-file") && m.file && !m.file._dataUrl && m.file.size > 0 && m.file.size <= 1.5*1024*1024){
       try{
         const b64 = await new Promise(res=>{
           const reader = new FileReader();
@@ -1530,6 +1780,7 @@ function loadAccount(nick){
   ME.ui = acc.ui || {};
   ME.nickStyle = acc.nickStyle || {};
   ME.avatarAcc = acc.avatarAcc || {};
+  ME.statusText = acc.statusText || null;
   stickers = (acc.stickers && acc.stickers.length ? acc.stickers : DEFAULT_STICKERS.slice()).filter(Boolean);
   stickers = [...new Map(stickers.map(s=>[s.id,s])).values()];
   customTags = acc.customTags || [];
@@ -1544,6 +1795,8 @@ function loadAccount(nick){
     }
   }
   if(acc.dms){ for(const k in acc.dms) DMS[k]=acc.dms[k]; }
+  if(acc.groups){ for(const k in acc.groups) GROUPS[k]=acc.groups[k]; }
+  groupUnread = acc.groupUnread || {};
   /* восстанавливаем очередь: текст/стикеры — всегда; файлы — если данные пережили
      перезапуск (маленькие), иначе просим прислать заново */
   pendingP2PMsgs = (acc.pending||[]).map(m=>{
@@ -1657,7 +1910,7 @@ $("authSubmit").onclick = ()=>{
 };
 $("authGuest").onclick = ()=>{
   clearSession();
-  ME = { id:"me", name:"Женя", tagByServer:{orbit:"OWNER", rat:"ИССЛЕДОВАТЕЛЬ"}, avatar:null, g:["#22d3ee","#8b5cf6"] };
+  ME = { id:"me", name:"Женя", tagByServer:{orbit:"OWNER", rat:"ИССЛЕДОВАТЕЛЬ"}, avatar:null, g:["#22d3ee","#8b5cf6"], statusText:null };
   isGuest = true;
   stickers = DEFAULT_STICKERS.slice();
   customTags = [];
@@ -1764,6 +2017,9 @@ let mode = "server";          // "server" | "home"
 let activeServerId = "orbit";
 let currentChannel = "welcome";
 let currentDM = null;         // friend id
+let currentGroup = null;      // gid — открытая группа
+const GROUPS = {};            // gid -> {id,name,icon,grad,members:[uid],messages:[],createdAt}
+let groupUnread = {};         // gid -> непрочитанные в группе
 let unread = {};              // {friendId: сколько непрочитанных сообщений}
 let seenOnline = {};          // {friendId: ts когда видели друга онлайн по маяку} — для «в сети N мин назад»
 let unreadCh = {};            // "sid\u0000cid" -> сколько непрочитанных в канале сервера
@@ -1773,6 +2029,17 @@ let homeTab = "all";          // "all" | "online" | "requests" | null(в ДМ)
 let myVoice = null;           // {server, id}
 let transferTimer = null;
 let call = null;              // {voiceId, title, participants[], friendId, startedAt, selfMicOff, selfDeaf}
+/* ——— комнатные звонки (сетка до 10 человек, маяк сводит, медиа P2P) ——— */
+let callRoom = null;          // {id, name, participants:[nick], pcs:{nick:{pc,dc,...}}, localStreams}
+let callRoomInvite = null;    // {from, room, name} — входящее приглашение в комнату
+/* шэр экрана в комнате: СВОЯ трансляция уходит всем по mesh; чужие храним в roomShares,
+   но ДЕКОДИРУЕМ И ПОКАЗЫВАЕМ ТОЛЬКО ОДИН (roomShareActive) — остальные свёрнуты в чипы,
+   их видео не прикреплено к <video>, поэтому видеокарта не грузится. */
+let roomShareStream = null;   // своя трансляция (MediaStream)
+let roomShares = {};          // lowNick -> {nick, stream, ts, on}
+let roomShareActive = null;   // lowNick того, чей экран сейчас показывается
+let roomTimer = null;
+let roomBusy = false;
 let share = null;             // {mode, startedAt}
 let mutedUsers = {};          // {userId: true}
 let userVol = {};             // {userId: 0..1} — громкость голоса участника
@@ -1800,8 +2067,23 @@ function avatarHTML(userId, sizeClass, withStatus){
   const inner = u.avatar ? `<img src="${u.avatar}" alt="">` : u.name[0].toUpperCase();
   const dot = withStatus ? `<span class="st ${u.status}"></span>` : "";
   const acc = userId==="me" ? accHTML() : "";
-  return `<div class="av ${sizeClass||""}" style="background:linear-gradient(135deg,${g[0]},${g[1]})"><span class="avCircle">${inner}</span>${acc}${dot}</div>`;
+  return `<div class="av ${sizeClass||""}" data-uid="${esc(userId)}" style="background:linear-gradient(135deg,${g[0]},${g[1]})"><span class="avCircle">${inner}</span>${acc}${dot}</div>`;
 }
+/* клик по аватару → профиль. Capture-фаза: срабатывает раньше обработчиков
+   строк/сообщений (не открывает чат, а показывает профиль). */
+document.addEventListener("click", e=>{
+  const av = e.target.closest(".av[data-uid]");
+  if(!av) return;
+  if(e.target.closest("#modalProfile") || e.target.closest("#callCtx") || e.target.closest(".cTile")) return;
+  const uid = av.dataset.uid || "me";
+  renderProfile(uid);
+  openModal("modalProfile");
+  netPeersRefresh().then(()=>{
+    if(profileFor === uid && $("modalProfile").style.display !== "none") renderProfile(uid);
+  });
+  e.stopPropagation();
+  e.preventDefault();
+}, true);
 function openTagPop(e, label){
   e.stopPropagation();
   const t = TAG_REGISTRY[label];
@@ -1858,7 +2140,7 @@ function renderRail(){
 /* ================= ЛЕВАЯ ПАНЕЛЬ ================= */
 function renderChannels(){
   const el = $("channels");
-  if(mode === "home"){ renderHomePanel(); return; }
+  if(mode === "home" || !serverObj()){ renderHomePanel(); return; }
   const s = serverObj();
   $("serverName").textContent = s.name;
   $("serverHead").title = s.name+" — управление сервером";
@@ -1919,18 +2201,38 @@ function renderHomePanel(){
     const u = USERS[f];
     const active = currentDM===f;
     const un = unread[f]||0;
+    const gl = gameOf(u.name);
+    const stRow = statusOf(u.name);
+    const uOn = u.status === "online";
+    const stLine = stRow && stRow.text ? (uOn && !stRow.stale
+      ? `<span class="gline" style="color:${stRow.away?"var(--amber)":"var(--green)"}">${esc(stRow.text)}${stRow.away&&stRow.awaySince?` · ${fmtDur(Date.now()-stRow.awaySince*1000)}`:``}</span>`
+      : `<span class="gline">был(а) со статусом «${esc(stRow.text)}»${stRow.away&&stRow.awaySince?` · ${fmtDur(Date.now()-stRow.awaySince*1000)}`:``}</span>`) : "";
     return `<button class="frRow ${active?"active":""}" data-dm="${f}">${avatarHTML(f,"",true)}
-      <span class="nm">${esc(u.name)}</span>${un?`<span class="unreadBadge">${un>99?"99+":un}</span>`:""}</button>`;
+      <div class="frMain"><span class="nm">${esc(u.name)}</span>${gl?`<span class="gline">играет в ${esc(gl)}</span>`:""}${stLine}</div>${un?`<span class="unreadBadge">${un>99?"99+":un}</span>`:""}</button>`;
   }).join("");
   const newDmBtn = `<button class="frRow new" id="newDmBtn"><span class="ic" style="width:28px;display:flex;justify-content:center;color:var(--acc1)">${ic("plus")}</span><span class="nm">Написать</span></button>
   <button class="frRow" id="addFriendNavBtn" style="color:var(--green)"><span class="ic" style="width:28px;display:flex;justify-content:center">${ic("plus")}</span><span class="nm" style="font-weight:600">Добавить в друзья по нику</span></button>`;
+  /* группы: общий чат с друзьями (не сервер с каналами) */
+  const groupRows = Object.keys(GROUPS).map(gid=>{
+    const g = GROUPS[gid];
+    const un = groupUnread[gid]||0;
+    const lastTxt = (()=>{ for(let i=g.messages.length-1;i>=0;i--){ const mm=g.messages[i]; if(mm.text) return mm.text; } return ""; })();
+    return `<button class="frRow ${currentGroup===gid?"active":""}" data-group="${esc(gid)}">
+      <span class="gIc" style="background:linear-gradient(135deg,${g.grad[0]},${g.grad[1]})">${esc(g.icon||g.name[0]||"G")}</span>
+      <div class="frMain"><span class="nm">${esc(g.name)}</span><span class="gline">${g.members.length+1} участник · ${lastTxt?esc(lastTxt.slice(0,40)):"чат группы"}</span></div>
+      ${un?`<span class="unreadBadge">${un>99?"99+":un}</span>`:""}</button>`;
+  }).join("");
   const p2pBtn = `<button class="frRow" id="p2pCreateBtn"><span class="ic" style="width:28px;display:flex;justify-content:center;color:var(--acc1)">${ic("link")}</span><span class="nm">Создать приглашение</span></button>
   <button class="frRow" id="p2pConnectBtn"><span class="ic" style="width:28px;display:flex;justify-content:center;color:var(--acc1)">${ic("inbox")}</span><span class="nm">Подключиться по приглашению</span></button>`;
   /* Собеседники по P2P, которых уже видно по никнейму, но ещё не друзья */
   const nearby = Object.keys(P2P_PEERS).filter(id=>!FRIENDS[id]);
   const nearbyRows = nearby.length ? `<div class="grp">Рядом — по P2P (${nearby.length})</div>` + nearby.map(id=>{
     const u = P2P_PEERS[id];
-    return `<div class="frRow" style="padding:7px 10px">${avatarHTML(id,"",true)}
+    /* пира может не быть в USERS (ещё не друг) — аватар строим из его же данных */
+    const pu = USERS[id];
+    const g = (pu && pu.g) || ["#5865F2", "#22d3ee"];
+    const first = esc(String(u.name || "?")[0].toUpperCase());
+    return `<div class="frRow" style="padding:7px 10px"><div class="av" style="background:linear-gradient(135deg,${g[0]},${g[1]})"><span class="avCircle">${first}</span></div>
       <span class="nm" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(u.name)}</span>
       ${u.reqSent?`<span class="cnt" style="font-size:11px;color:var(--faint)">заявка…</span>`:`<button class="miniBtn" data-friendreq="${id}" title="Отправить заявку в друзья">${ic("plus")}</button>`}
       <button class="miniBtn" data-call2="${id}" title="Позвонить">${ic("phone")}</button>
@@ -1945,13 +2247,18 @@ function renderHomePanel(){
     <div class="grp">Личные сообщения</div>
     ${newDmBtn}
     ${frRows}
+    <div class="grp">Группы <span class="plus" data-gcreate title="Создать группу — общий чат с друзьями">${ic("plus")}</span></div>
+    ${groupRows}
     ${nearbyRows}
     ${netUp?`<div class="grp">Рядом — через маяк (${netPeers.length})</div><div id="netPeersBox"><div style="padding:6px 10px;color:var(--faint);font-size:12px">загружаю…</div></div>`:""}
     ${desktopMode?`<div class="grp">Рядом — по сети (LAN)</div><div id="lanPeersBox"><div style="padding:6px 10px;color:var(--faint);font-size:12px">ищу Orbit рядом в сети…</div></div>`:""}
     <div class="grp">P2P-сеть</div>
     ${p2pBtn}`;
-  el.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ homeTab=b.dataset.tab; currentDM=null; renderChannels(); renderMessages(); updateDock(); });
+  el.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ homeTab=b.dataset.tab; currentDM=null; currentGroup=null; renderChannels(); renderMessages(); updateDock(); });
   el.querySelectorAll("[data-dm]").forEach(b=>b.onclick=()=>openDM(b.dataset.dm));
+  el.querySelectorAll("[data-group]").forEach(b=>b.onclick=()=>openGroup(b.dataset.group));
+  const gcb = el.querySelector("[data-gcreate]");
+  if(gcb) gcb.onclick = ()=>{ openGroupCreate(); };
   el.querySelectorAll("[data-friendreq]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); sendFriendReq(b.dataset.friendreq); });
   el.querySelectorAll("[data-call2]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); callFriend(b.dataset.call2); });
   el.querySelectorAll("[data-dm2]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); openDM(b.dataset.dm2); });
@@ -1978,6 +2285,7 @@ function switchToServer(id){
   mode = "server";
   activeServerId = id;
   currentDM = null;
+  currentGroup = null;
   homeTab = "all";
   const first = serverObj().text[0];
   currentChannel = first.id;
@@ -1987,6 +2295,7 @@ function switchToServer(id){
 function switchToHome(){
   mode = "home";
   currentDM = null;
+  currentGroup = null;
   homeTab = "all";
   $("members").classList.add("hidden");
   renderRail(); renderChannels(); renderMessages();
@@ -2021,9 +2330,16 @@ function friendStatusText(u, id){
   if(ts) return `в сети <span title="был(а) в сети: ${esc(fmtFull(ts))}">${fmtAgo(ts)}</span>`;
   return "не в сети";
 }
+/* «во что играет» — из присутствия на маяке (announce несёт game+gameSince) */
+function gameOf(name){
+  const g = netGame[String(name||"").toLowerCase()];
+  return (g && g.game) ? g.game : null;
+}
 function openDM(friendId){
+  if(!DMS[friendId]) DMS[friendId] = {messages:[]};   // друг без переписки — создаём чат
   mode = "home";
   currentDM = friendId;
+  currentGroup = null;
   homeTab = null;
   if(matchMedia("(max-width:900px)").matches){ $("server").classList.remove("mobOpen"); $("members").classList.remove("mobOpen"); }
   $("members").classList.add("hidden");
@@ -2068,12 +2384,23 @@ function markMsgStatus(mid, status){
       }
     }
   }
+  /* и в группах */
+  if(!found){
+    for(const gid in GROUPS){
+      for(const msg of GROUPS[gid].messages){
+        if(msg.mid === mid && msg.u === "me" && msg.status !== "r"){
+          msg.status = status; found = true; break;
+        }
+      }
+      if(found) break;
+    }
+  }
   saveAccount(); renderMessages();
 }
 /* Галочки статуса для исходящих P2P-сообщений (ЛС и каналы серверов) */
 function statusTicks(m){
   if(!(m.u === "me")) return "";
-  const inP2P = (mode === "home" && currentDM) || (mode === "server" && activeServerId);
+  const inP2P = (mode === "home" && currentDM) || (mode === "server" && activeServerId) || (mode === "home" && currentGroup);
   if(!inP2P || !m.status) return "";
   if(m.status === "r") return `<span class="ticks"><span class="r">✓✓</span></span>`;
   if(m.status === "d") return `<span class="ticks"><span class="d">✓✓</span></span>`;
@@ -2122,15 +2449,17 @@ function toggleVoice(id){
 
 /* ================= ЧАТ: ГОЛОВА, СООБЩЕНИЯ, ДОК ================= */
 function updateDock(){
-  const inConversation = mode==="server" || (mode==="home" && currentDM);
+  const inConversation = mode==="server" || (mode==="home" && (currentDM || currentGroup));
   $("dock").classList.toggle("hidden", !inConversation);
   if(mode==="server") $("msgInput").placeholder = `Сообщение в #${channelObj().name}`;
   else if(currentDM) $("msgInput").placeholder = `Личное сообщение — ${esc(USERS[currentDM].name)}`;
+  else if(currentGroup && GROUPS[currentGroup]) $("msgInput").placeholder = `Сообщение в группу «${esc(GROUPS[currentGroup].name)}»`;
 }
 
 function renderMessages(){
   const el = $("msgs");
   const headName = $("chName"), headTopic = $("chTopic"), headHash = $("chHash");
+  headName.onclick = null; headName.style.cursor = "";   // клик по названию — только в группе (настройки)
   $("dmCallBtn").style.display = "none";
   $("toolCall").style.display = "";
   /* ушли из ЛС/канала — поиск сворачивается */
@@ -2141,7 +2470,7 @@ function renderMessages(){
   }
 
   /* домашние вкладки друзей */
-  if(mode==="home" && !currentDM){
+  if(mode==="home" && !currentDM && !currentGroup){
     headHash.innerHTML = ic("home");
     if(homeTab==="requests"){
       headName.textContent = "Заявки в друзья";
@@ -2195,9 +2524,10 @@ function renderMessages(){
     }
     el.innerHTML = `<div class="fvHead"><h2>Друзья</h2><span class="cnt">${list.length} из ${Object.keys(FRIENDS).length}</span>${addBtn}</div>` + list.map(u=>{
       const statusText = friendStatusText(u, u.id);
+      const gl = gameOf(u.name);
       return `<div class="friendCard">
         ${avatarHTML(u.id,"",true)}
-        <div><div class="nm">${esc(u.name)}</div><div class="sub">${statusText} · на сервере ${activeServerId==="orbit"?"Orbit":"RAT"}</div></div>
+        <div><div class="nm">${esc(u.name)}</div><div class="sub">${statusText} · на сервере ${activeServerId==="orbit"?"Orbit":"RAT"}${gl?` · <b style="color:var(--acc1)">играет в ${esc(gl)}</b>`:""}</div></div>
         <div class="acts">
           <button class="btn primary" data-msg="${u.id}">Написать</button>
         </div>
@@ -2209,17 +2539,42 @@ function renderMessages(){
     return;
   }
 
-  /* ДМ или канал */
+  /* группа / ДМ / канал */
   let c, prefix;
-  if(mode==="home" && currentDM){
+  if(mode==="home" && currentGroup && GROUPS[currentGroup]){
+    const g = GROUPS[currentGroup];
+    headHash.textContent = "";
+    headName.textContent = g.name;
+    headName.style.cursor = "pointer";
+    headName.title = "Настройки группы: переименовать, значок, выход/удаление";
+    headName.onclick = ()=>{ openGroupSet(currentGroup); };
+    const onlineN = g.members.filter(m=>USERS[m] && USERS[m].status==="online").length;
+    headTopic.innerHTML = `<b>группа</b> · ${g.members.length+1} участник(ов) · онлайн: ${onlineN} · переписка и звонки — по P2P`;
+    $("dmCallBtn").style.display = "flex";
+    $("dmCallBtn").title = "Групповой звонок — все участники в одной комнате (до 10)";
+    $("dmCallBtn").innerHTML = `<span class="ic-svg" data-ic="phone"></span>Звонок группе`;
+    $("dmCallBtn").onclick = ()=>{ groupCall(currentGroup); };
+    $("toolCall").style.display = "none";
+    c = g.messages;
+    prefix = "Группа";
+    $("meStatus").textContent = `в сети · группа ${g.name}`;
+  } else if(mode==="home" && currentDM){
     const u = USERS[currentDM];
     if(!u){ headHash.textContent=""; headName.textContent="ЛС"; headTopic.innerHTML="собеседник больше недоступен"; el.innerHTML=`<div class="dateDiv">ЛС</div>`; $("dmCallBtn").style.display="none"; $("toolCall").style.display=""; $("meStatus").textContent="в сети"; return; }
     headHash.textContent = "";
     headName.textContent = u.name;
     const live = p2p && p2p.dc && p2p.dc.readyState === "open" && p2p.remoteId === currentDM;
     const queued = pendingP2PMsgs.filter(m=>m.id === currentDM).length;
-    headTopic.innerHTML = `<b>личные сообщения</b> · 1 на 1 · ${friendStatusText(u, currentDM)} · ${live?`<span style="color:var(--green)">соединение есть</span>`:`<span style="color:var(--red)">нет P2P-соединения${queued?` · в очереди: ${queued}`:""}</span>`}`;
+    const gl = gameOf(u.name);
+    const stH = statusOf(u.name);
+    const stHSpan = stH && stH.text ? ((u.status === "online" && !stH.stale)
+      ? `<span style="color:${stH.away?"var(--amber)":"var(--green)"}">${esc(stH.text)}${stH.away&&stH.awaySince?` · ${fmtDur(Date.now()-stH.awaySince*1000)}`:``}</span>`
+      : `<span>был(а) со статусом «${esc(stH.text)}»${stH.away&&stH.awaySince?` · ${fmtDur(Date.now()-stH.awaySince*1000)}`:``}</span>`) + " · " : "";
+    headTopic.innerHTML = `${gl?`<span style="color:var(--acc1)">играет в <b>${esc(gl)}</b></span> · `:""}${stHSpan}<b>личные сообщения</b> · 1 на 1 · ${friendStatusText(u, currentDM)} · ${live?`<span style="color:var(--green)">соединение есть</span>`:`<span style="color:var(--red)">нет P2P-соединения${queued?` · в очереди: ${queued}`:""}</span>`}`;
     $("dmCallBtn").style.display = "flex";
+    $("dmCallBtn").title = "Позвонить в личном сообщении";
+    $("dmCallBtn").innerHTML = `<span class="ic-svg" data-ic="phone"></span>Позвонить`;
+    $("dmCallBtn").onclick = ()=>{ if(currentDM) callFriend(currentDM); };
     $("toolCall").style.display = "none";
     c = DMS[currentDM].messages;
     prefix = "ЛС";
@@ -2261,7 +2616,7 @@ function renderMessages(){
   el.innerHTML = html;
   el.scrollTop = el.scrollHeight;
   if(searching) renderSearchCursor();
-  el.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>toast(`Файл <b>${esc(b.dataset.dl)}</b> — в этой версии он уже на диске/у собеседника`));
+  el.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>downloadStoredFile(b.dataset.dl, b.dataset.name));
   el.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{
     if(desktopMode){
       fetch("/api/open-folder", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({path:b.dataset.open})})
@@ -2270,6 +2625,7 @@ function renderMessages(){
       toast("Открыть папку — только в настольной версии (EXE)");
     }
   });
+  restoreMsgImages();
 }
 
 const FILE_ICON = {video:"film", zip:"archive", image:"image", audio:"audio", doc:"doc"};
@@ -2296,15 +2652,21 @@ function msgHTML(m, compact, searchInfo){
   if(m.file){
     const f = m.file;
     const imgUrl = f.p2pUrl || f.imgUrl;
-    const isImg = imgUrl && (f.kind === "image" || /\.(png|jpe?g|gif|webp)$/i.test(f.name||""));
+    /* картинкой считаем и сохранённый в хранилище файл (fid) — восстановим из IndexedDB */
+    const isImg = (!!imgUrl || !!f.fid) && (f.kind === "image" || /\.(png|jpe?g|gif|webp)$/i.test(f.name||""));
     const folderBtn = f.savedPath ? `<button class="fbtn" data-open="${esc(f.savedPath)}">📂 Папка</button>` : "";
+    /* скачивание: живая blob-ссылка — напрямую; сохранён в IndexedDB — из хранилища */
+    const dlBtn = f.p2pUrl
+      ? `<a class="fbtn" href="${f.p2pUrl}" download="${esc(f.name)}">↓ Скачать</a>`
+      : (f.fid ? `<button class="fbtn" data-dl="${esc(f.fid)}" data-name="${esc(f.name)}">↓ Скачать</button>` : "");
     const queuedBadge = f.queued ? `<span class="qBadge">в очереди — уйдёт при подключении</span>` : "";
     if(isImg){
+      const src = f.p2pUrl ? imgUrl : "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
       return `<div class="${cls}"${attrs}>${av}<div class="body">
         ${compact?"":meta}
-        <img class="chatImg" src="${imgUrl}" alt="${esc(f.name)}" title="${esc(f.name)}" onclick="openLightbox('${imgUrl}')">
-        <div class="imgMeta">${esc(f.name)} · ${fmtSize(f.size)}${f.queued?" · в очереди — уйдёт при подключении":" · нажми — откроется на весь экран"}</div>
-        ${folderBtn?`<div style="margin-top:6px">${folderBtn}</div>`:""}</div></div>`;
+        <img class="chatImg ${f.p2pUrl?"":"restoring"}" src="${src}" alt="${esc(f.name)}" title="${esc(f.name)}" ${f.p2pUrl?`onclick="openLightbox('${imgUrl}')"`:`data-fid="${esc(f.fid)}"`}>
+        <div class="imgMeta">${esc(f.name)} · ${fmtSize(f.size)}${f.queued?" · в очереди — уйдёт при подключении":" · нажми — откроется на весь экран"}${f.savedPath?" · сохранено в Загрузки/Orbit":""}</div>
+        <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${folderBtn}${dlBtn}</div></div></div>`;
     }
     return `<div class="${cls}"${attrs}>${av}<div class="body">
       ${compact?"":meta}
@@ -2312,10 +2674,10 @@ function msgHTML(m, compact, searchInfo){
         <div class="ficon" style="background:${FILE_BG[f.kind]||FILE_BG.doc};color:#fff">${svgEl(FILE_ICON[f.kind]||"doc")}</div>
         <div class="fmeta">
           <div class="fname">${esc(f.name)}</div>
-          <div class="fsub">${fmtSize(f.size)} · ${f.queued?'<span class="qBadge">в очереди — уйдёт при подключении</span>':(f.done?'<span class="ok">✓ на диске</span>':"отправляется…")}</div>
+          <div class="fsub">${fmtSize(f.size)} · ${f.queued?'<span class="qBadge">в очереди — уйдёт при подключении</span>':(f.done?'<span class="ok">✓ на устройстве</span>':"отправляется…")}${f.savedPath?" · в Загрузки/Orbit":""}</div>
           ${(f.done||f.queued)?"":`<div class="fbar"><i style="width:${f.progress||0}%"></i></div>`}
         </div>
-        ${f.p2pUrl?`<a class="fbtn" href="${f.p2pUrl}" download="${esc(f.name)}">↓ Скачать</a>`:folderBtn||`<button class="fbtn" data-dl="${esc(f.name)}">↓ Скачать</button>`}
+        ${folderBtn}${dlBtn}
       </div></div></div>`;
   }
   let txt = esc(m.text);
@@ -2334,23 +2696,49 @@ function addMessage(obj){
 
 /* ================= УЧАСТНИКИ ================= */
 function renderMembers(){
-  if(mode==="home"){ $("members").classList.add("hidden"); return; }
+  if(mode==="home" && !currentGroup){ $("members").classList.add("hidden"); return; }
   $("members").classList.remove("hidden");
   const el = $("membersList");
+  /* группа: кто реально состоит — ты + участники, онлайн/офлайн */
+  if(mode==="home" && currentGroup && GROUPS[currentGroup]){
+    const g = GROUPS[currentGroup];
+    const members = ["me", ...g.members];
+    const online = members.filter(mid=>mid==="me" || (USERS[mid] && USERS[mid].status==="online"));
+    const offline = members.filter(mid=>mid!=="me" && (!USERS[mid] || USERS[mid].status!=="online"));
+    const row = uid=>{
+      const u = uid==="me" ? {name:ME.name, avatar:ME.avatar} : USERS[uid];
+      return `<div class="member" data-uid="${esc(uid)}">${avatarHTML(uid,"",true)}
+        <span class="nm">${uid==="me"?myNameHTML(""):esc((u&&u.name)||"Участник")}</span>${uid==="me"?"":tagChip(tagOf(uid))}</div>`;
+    };
+    el.innerHTML = `<div class="roleGrp" style="display:flex;gap:6px">
+        <button class="btn primary" id="grpCallBtn" style="flex:1;padding:6px 0;font-size:12px">${ic("phone")} Позвонить</button>
+        <button class="btn ghost" id="grpAddBtn" style="flex:1;padding:6px 0;font-size:12px">+ Добавить</button>
+        <button class="btn ghost" id="grpSetBtn" style="padding:6px 10px;font-size:12px" title="Настройки группы: переименовать, значок, выход/удаление">${ic("gear")}</button>
+      </div>
+      <div class="roleGrp">В сети — ${online.length}</div>${online.map(row).join("")}`+
+      `<div class="roleGrp">Офлайн — ${offline.length}</div>${offline.map(row).join("")}`;
+    $("membersHead").innerHTML = `Группа «${esc(g.name)}» — <span id="mCount"></span>`;
+    $("mCount").textContent = members.length;
+    const cb = $("grpCallBtn"); if(cb) cb.onclick = ()=>groupCall(g.id);
+    const ab = $("grpAddBtn"); if(ab) ab.onclick = ()=>openGroupCreate(g.id);
+    const sb = $("grpSetBtn"); if(sb) sb.onclick = ()=>openGroupSet(g.id);
+    el.querySelectorAll(".member").forEach(m=>m.onclick=()=>{ renderProfile(m.dataset.uid || "me"); openModal("modalProfile"); });
+    return;
+  }
   const s = serverObj();
   const botsOn = demoUsersOn();
   const online = botsOn ? s.online : (s.online.includes("me")?["me"]:[]);
   const offline = botsOn ? s.offline : [];
   const row = uid=>{
     const u = USERS[uid];
-    return `<div class="member" data-user="${esc(u.name)}">${avatarHTML(uid,"",true)}
+    return `<div class="member" data-uid="${esc(uid)}">${avatarHTML(uid,"",true)}
       <span class="nm">${uid==="me"?myNameHTML(""):esc(u.name)}</span>${tagChip(tagOf(uid))}</div>`;
   };  el.innerHTML = `
     <div class="roleGrp">В сети — ${online.length}</div>${online.map(row).join("")}`+
     `<div class="roleGrp">Офлайн — ${offline.length}</div>${offline.map(row).join("")}`;
   $("membersHead").innerHTML = `Участники ${s.name} — <span id="mCount"></span>`;
   $("mCount").textContent = s.online.length + s.offline.length;
-  el.querySelectorAll(".member").forEach(m=>m.onclick=()=>toast(`${esc(m.dataset.user)} — профиль участника (демо)`));
+  el.querySelectorAll(".member").forEach(m=>m.onclick=()=>{ renderProfile(m.dataset.uid || "me"); openModal("modalProfile"); });
 }
 
 /* ================= ОТПРАВКА ================= */
@@ -2358,6 +2746,28 @@ function sendText(){
   const inp = $("msgInput");
   const t = inp.value.trim();
   if(!t) return;
+  /* сообщение в группу — уходит каждому участнику по P2P */
+  if(currentGroup && GROUPS[currentGroup]){
+    const g = GROUPS[currentGroup];
+    const mid = newMid();
+    g.messages.push({u:"me", t:nowTime(), ts:Date.now(), text:t, mid, status:"s"});
+    let delivered = 0;
+    for(const gmid of g.members){
+      const u = USERS[gmid];
+      if(!u || u.bot) continue;
+      if(p2pLive() && p2p.remoteId === gmid){
+        try{ p2p.dc.send(JSON.stringify({type:"group-msg", gid:g.id, text:t, mid})); }catch(e){}
+        delivered++;
+      } else {
+        pendingP2PMsgs.push({id:gmid, type:"group", gid:g.id, text:t, mid});
+        if(netUp && u.name) netConnectByName(u.name, null, "");
+      }
+    }
+    saveAccount(); renderMessages();
+    inp.value=""; inp.style.height="auto";
+    if(!delivered) toast("Нет P2P-соединения — сообщение уйдёт участникам при подключении");
+    return;
+  }
   if(currentDM && USERS[currentDM] && USERS[currentDM].p2p){
     const live = p2pLive() && p2p.remoteId === currentDM;
     const mid = newMid();
@@ -2405,10 +2815,11 @@ function sendText(){
   setTimeout(()=>toast("Сообщение отправлено (локально)"),50);
 }
 function sendSticker(s){
+  const payload = stickerPayload(s);   // данные стикера — чтобы кастомный дошёл собеседнику
   const where = (mode==="home" && currentDM) ? currentDM : null;
   if(where && USERS[where] && USERS[where].p2p){
     if(p2pLive() && p2p.remoteId === where){
-      if(sendP2P({type:"sticker", sid:s.id})){
+      if(sendP2P({type:"sticker", sid:s.id, st: payload})){
         addMessage({u:"me", t:nowTime(), sticker:s.id});
         renderMessages(); closeModal();
         toast(`Стикер <b>${esc(s.label)}</b> отправлен`);
@@ -2416,22 +2827,42 @@ function sendSticker(s){
       }
     }
     /* нет соединения — стикер в очередь, уйдёт при подключении */
-    pendingP2PMsgs.push({id:where, type:"sticker", sid:s.id});
+    pendingP2PMsgs.push({id:where, type:"sticker", sid:s.id, st: payload});
     addMessage({u:"me", t:nowTime(), sticker:s.id, queued:true});
     saveAccount(); renderMessages(); closeModal();
     toast(`Стикер <b>${esc(s.label)}</b> — нет соединения, в очереди; отправится при подключении`);
+    return;
+  }
+  /* стикер в группу — уходит каждому участнику по P2P, с очередью при обрыве */
+  if(mode === "home" && currentGroup && GROUPS[currentGroup]){
+    const g = GROUPS[currentGroup];
+    let delivered = 0;
+    for(const gmid of g.members){
+      const u = USERS[gmid];
+      if(!u || u.bot) continue;
+      if(p2pLive() && p2p.remoteId === gmid){
+        sendP2P({type:"group-sticker", gid:g.id, sticker:s.id, st: payload});
+        delivered++;
+      } else {
+        pendingP2PMsgs.push({id:gmid, type:"group-sticker", gid:g.id, sticker:s.id, st: payload});
+        if(netUp && u.name) netConnectByName(u.name, null, "");
+      }
+    }
+    g.messages.push({u:"me", t:nowTime(), ts:Date.now(), sticker:s.id, queued: !delivered, status:"s"});
+    saveAccount(); renderMessages(); closeModal();
+    toast(delivered ? `Стикер <b>${esc(s.label)}</b> уходит участникам группы` : `Стикер <b>${esc(s.label)}</b> — нет соединения, в очереди; отправится при подключении`);
     return;
   }
   /* стикер в канал сервера — летит по P2P другу, у которого есть такой сервер/канал */
   if(mode === "server" && activeServerId && currentChannel){
     const sid = activeServerId, cid = currentChannel;
     if(p2pLive()){
-      sendP2P({type:"chan-sticker", sid, cid, sticker:s.id});
+      sendP2P({type:"chan-sticker", sid, cid, sticker:s.id, st: payload});
       channelObj().messages.push({u:"me", t:nowTime(), ts:Date.now(), sticker:s.id, status:"s"});
       saveAccount(); renderMessages(); closeModal();
       toast(`Стикер <b>${esc(s.label)}</b> отправлен в канал`);
     } else {
-      pendingP2PMsgs.push({id:"chan:"+sid+":"+cid, type:"chan-sticker", sid, cid, sticker:s.id});
+      pendingP2PMsgs.push({id:"chan:"+sid+":"+cid, type:"chan-sticker", sid, cid, sticker:s.id, st: payload});
       channelObj().messages.push({u:"me", t:nowTime(), ts:Date.now(), sticker:s.id, queued:true});
       saveAccount(); renderMessages(); closeModal();
       toast(`Стикер <b>${esc(s.label)}</b> — нет соединения, в очереди; отправится при подключении`);
@@ -2442,6 +2873,17 @@ function sendSticker(s){
   renderMessages();
   closeModal();
   toast(`Стикер <b>${esc(s.label)}</b> отправлен`);
+}
+/* данные стикера — чтобы кастомный стикер дошёл до собеседника даже без общего набора */
+function stickerPayload(s){
+  return s ? {id:s.id, label:s.label, emoji:s.emoji, img:s.img||null, bg:s.bg||"#1e2431"} : null;
+}
+function ensureSticker(p){
+  if(!p || !p.id) return false;
+  if(stickers.find(x=>x.id===p.id)) return true;
+  stickers.push({id:p.id, label:p.label||"стикер", emoji:p.emoji||"🤖", img:p.img||null, bg:p.bg||"#1e2431"});
+  try{ saveAccount(); renderStickerPicker(); }catch(e){}
+  return true;
 }
 
 /* ================= СТИКЕРЫ ================= */
@@ -2530,6 +2972,28 @@ function startTransfer(file){
     toast(isImg ? "Нет P2P-соединения — фото в очереди, отправится при подключении" : "Нет P2P-соединения — файл в очереди, отправится при подключении");
     return;
   }
+  /* Файл в группу — уходит каждому участнику по P2P */
+  if(mode === "home" && currentGroup && GROUPS[currentGroup]){
+    const g = GROUPS[currentGroup];
+    const mid = newMid();
+    const isImg = guessKind(file.name) === "image";
+    let delivered = 0;
+    for(const gmid of g.members){
+      const u = USERS[gmid];
+      if(!u || u.bot) continue;
+      if(p2pLive() && p2p.remoteId === gmid){
+        sendP2PFile(file, gmid, {gid:g.id, mid});
+        delivered++;
+      } else {
+        pendingP2PMsgs.push({id:gmid, type:"group-file", gid:g.id, file, mid});
+        if(netUp && u.name) netConnectByName(u.name, null, "");
+      }
+    }
+    g.messages.push({u:"me", t:nowTime(), ts:Date.now(), mid, status:"s", file:{name:file.name, size:file.size, kind:guessKind(file.name), done:true, queued: !delivered, imgUrl:isImg ? URL.createObjectURL(file) : null}});
+    saveAccount(); renderMessages();
+    toast(isImg ? `Фото <b>${esc(file.name)}</b> — ${delivered?"уходит по P2P участникам":"в очереди, уйдёт при подключении"}` : `Файл <b>${esc(file.name)}</b> — ${delivered?"уходит по P2P участникам":"в очереди, уйдёт при подключении"}`);
+    return;
+  }
   /* Файл в канал сервера — летит по P2P другу, у которого есть такой сервер/канал */
   if(mode === "server" && activeServerId && currentChannel){
     const sid = activeServerId, cid = currentChannel;
@@ -2603,6 +3067,86 @@ function downloadFileReal(file){
 }
 $("attachBtn").onclick = openFileModal;
 $("drop").onclick = ()=>$("fileInput").click();
+
+/* ================= ФАЙЛЫ: ХРАНЕНИЕ НА УСТРОЙСТВЕ =================
+   Полученный по P2P файл сохраняется: на ПК — на диск (Загрузки/Orbit),
+   на телефоне/в браузере — в IndexedDB. Благодаря этому «Скачать» работает
+   и после перезапуска (blob-URL из сессии не переживает закрытие). */
+const IDB_NAME = "orbit-files", IDB_STORE = "files";
+function idbOpen(){
+  return new Promise((res, rej)=>{
+    try{
+      if(!window.indexedDB) return rej(new Error("no idb"));
+      const rq = indexedDB.open(IDB_NAME, 1);
+      rq.onupgradeneeded = ()=>{ try{ rq.result.createObjectStore(IDB_STORE); }catch(e){} };
+      rq.onsuccess = ()=>res(rq.result);
+      rq.onerror = ()=>rej(rq.error);
+    }catch(e){ rej(e); }
+  });
+}
+async function idbPut(key, blob){
+  try{
+    const db = await idbOpen();
+    return new Promise((res, rej)=>{
+      try{
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(blob, key);
+        tx.oncomplete = ()=>{ try{ db.close(); }catch(e){} res(); };
+        tx.onerror = ()=>{ try{ db.close(); }catch(e){} rej(tx.error); };
+      }catch(e){ rej(e); }
+    });
+  }catch(e){}
+}
+async function idbGet(key){
+  if(!key) return null;
+  try{
+    const db = await idbOpen();
+    return new Promise((res, rej)=>{
+      try{
+        const rq = db.transaction(IDB_STORE).objectStore(IDB_STORE).get(key);
+        rq.onsuccess = ()=>{ try{ db.close(); }catch(e){} res(rq.result); };
+        rq.onerror = ()=>{ try{ db.close(); }catch(e){} rej(rq.error); };
+      }catch(e){ rej(e); }
+    });
+  }catch(e){ return null; }
+}
+/* «Скачать» из сохранённого файла — кладёт в Загрузки устройства */
+async function downloadStoredFile(fid, name){
+  const blob = await idbGet(fid);
+  if(!blob){
+    toast("Файл не сохранился на устройстве — попроси собеседника прислать ещё раз");
+    return;
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name || "file";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 8000);
+  toast(`Скачивается <b>${esc(name||"файл")}</b> — сохранится в Загрузки`);
+}
+/* ПК: полученный файл сам пишется на диск в Загрузки/Orbit */
+function saveReceivedBlob(blob, name){
+  return new Promise(res=>{
+    try{
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", "/api/save-file");
+      xhr.setRequestHeader("X-File-Name", encodeURIComponent(name || "file.bin"));
+      xhr.responseType = "json";
+      xhr.onload = ()=>{ const j = xhr.response || {}; res(j.ok ? j.path : null); };
+      xhr.onerror = ()=>res(null);
+      xhr.send(blob);
+    }catch(e){ res(null); }
+  });
+}
+/* после перезапуска blob-URL фото умер — восстанавливаем картинку из IndexedDB */
+function restoreMsgImages(){
+  document.querySelectorAll("img[data-fid]").forEach(img=>{
+    if(img.dataset.done) return;
+    idbGet(img.dataset.fid).then(blob=>{
+      if(blob){ img.src = URL.createObjectURL(blob); img.dataset.done = "1"; }
+    });
+  });
+}
 $("fileInput").onchange = e=>{ startTransfer(e.target.files[0]); e.target.value=""; };
 ["dragover","dragenter"].forEach(ev=>$("drop").addEventListener(ev,e=>{ e.preventDefault(); $("drop").classList.add("over"); }));
 ["dragleave","drop"].forEach(ev=>$("drop").addEventListener(ev,e=>{ e.preventDefault(); $("drop").classList.remove("over"); }));
@@ -2612,7 +3156,56 @@ $("drop").addEventListener("drop",e=>{ const f=e.dataTransfer.files[0]; if(f) st
 const TAG_COLORS = ["#f5b83d","#22d3ee","#2bd97c","#c084fc","#f87171","#a3e635"];
 let ctColor = TAG_COLORS[0];
 
-function renderProfile(){
+let profileFor = "me";
+let profTimer = null;
+function renderProfile(uid){
+  uid = uid || "me";
+  profileFor = uid;
+  clearInterval(profTimer);
+  /* ===== профиль ДРУГОГО пользователя (клик по аватару) ===== */
+  if(uid !== "me"){
+    const u = USERS[uid] || {name:"—", avatar:null, g:["#2bd97c","#22d3ee"], status:"offline"};
+    $("profAv").style.background = `linear-gradient(135deg,${u.g[0]},${u.g[1]})`;
+    $("profAv").innerHTML = `<span class="avCircle">${u.avatar?`<img src="${u.avatar}" alt="">`:esc((u.name[0]||"?").toUpperCase())}</span>`;
+    $("profName").innerHTML = esc(u.name) + tagChip(tagOf(uid));
+    const stP = statusOf(u.name);
+    const uOn = u.status === "online";
+    const stExtra = stP && stP.text ? (uOn && !stP.stale
+      ? `<span style="color:${stP.away?"var(--amber)":"var(--green)"}"> · ${esc(stP.text)}${stP.away&&stP.awaySince?` · ${fmtDur(Date.now()-stP.awaySince*1000)}`:``}</span>`
+      : `<span> · был(а) со статусом «${esc(stP.text)}»${stP.away&&stP.awaySince?` · ${fmtDur(Date.now()-stP.awaySince*1000)}`:``}</span>`) : ``;
+    $("profStatus").innerHTML = (u.status === "online" ? `<span style="color:var(--green)">в сети</span>` : friendStatusText(u, uid)) + stExtra;
+    /* «во что играет» — пришло с маяка вместе с announce */
+    const gd2 = netGame[String(u.name||"").toLowerCase()] || null;
+    const gr = $("profGameRow"), gn = $("profGameName"), gd = $("profGameDur");
+    if(gd2 && gd2.game){
+      gr.style.display = "flex";
+      gn.textContent = gd2.game;
+      const base = (gd2.gameSince||0)*1000;
+      const upd = ()=>{
+        if(!base) return;
+        gd.textContent = "играет " + fmtDur(Date.now() - base);
+      };
+      upd();
+      profTimer = setInterval(upd, 30000);
+    } else {
+      gr.style.display = "none";
+    }
+    /* действия */
+    const acts = $("profActions");
+    acts.style.display = "flex";
+    const isFriend = !!(FRIENDS[uid] && USERS[uid] && !USERS[uid].bot);
+    acts.innerHTML = isFriend
+      ? `<button class="btn ghost" id="profMsg">${ic("send")} Написать</button><button class="btn ghost" id="profCall">${ic("phone")} Позвонить</button>`
+      : `<button class="btn ghost" id="profMsg">${ic("send")} Написать</button>`;
+    const mb = $("profMsg"); if(mb) mb.onclick = ()=>{ closeModal(); openDM(uid); };
+    const cb = $("profCall"); if(cb) cb.onclick = ()=>{ closeModal(); callFriend(uid); };
+    $("avatarBtn").style.display = "none";
+    $("profGameEdit").style.display = "none";
+    $("profStatusEdit").style.display = "none";
+    ["tagList","ctName","ctColors","ctCreate","ctList","logoutBtn"].forEach(id=>{ const el=$(id); if(el) el.style.display = "none"; });
+    return;
+  }
+  /* ===== свой профиль ===== */
   const g = ME.g;
   const inner = ME.avatar ? `<img src="${ME.avatar}" alt="">` : ME.name[0].toUpperCase();
   const acc = accHTML();
@@ -2622,7 +3215,8 @@ function renderProfile(){
     el.innerHTML = `<span class="avCircle">${inner}</span>${acc}`;
   });
   $("profName").innerHTML = myNameHTML("");
-  $("profStatus").textContent = isGuest ? "гость · без сохранения" : "владелец сервера Orbit";
+  const mySt = myStatusText();
+  $("profStatus").innerHTML = (isGuest ? "гость · без сохранения" : "владелец сервера Orbit") + (mySt ? `<span style="color:${mySt.away?"var(--amber)":"var(--green)"}"> · ${esc(mySt.text)}${mySt.away&&mySt.awaySince?` · ${fmtDur(Date.now()-mySt.awaySince*1000)}`:``}</span>` : ``);
   $("meName").innerHTML = myNameHTML("");
   $("meTag").innerHTML = tagChip(ME.tagByServer[activeServerId]||"MEMBER");
   const list = $("tagList");
@@ -2668,6 +3262,67 @@ function renderProfile(){
   /* цвет пикер */
   $("ctColors").innerHTML = TAG_COLORS.map((c,i)=>`<button class="colorDot ${c===ctColor?"sel":""}" data-c="${i}" style="background:${c}"></button>`).join("");
   $("ctColors").querySelectorAll("button").forEach(b=>b.onclick=()=>{ ctColor=TAG_COLORS[+b.dataset.c]; $("ctColors").querySelectorAll("button").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); });
+  /* вернуть видимость своих секций (после просмотра чужого профиля) */
+  $("profActions").style.display = "none";
+  $("avatarBtn").style.display = "";
+  $("profGameEdit").style.display = "block";
+  $("profStatusEdit").style.display = "block";
+  ["tagList","ctName","ctColors","ctCreate","ctList","logoutBtn"].forEach(id=>{ const el=$(id); if(el) el.style.display = ""; });
+  /* своя игра — видна друзьям через маяк (announce несёт game + gameSince) */
+  $("profGameInput").value = ME.game || "";
+  const gr = $("profGameRow"), gn = $("profGameName"), gd = $("profGameDur");
+  if(ME.game){
+    gr.style.display = "flex";
+    gn.textContent = ME.game;
+    const upd = ()=>{
+      const since = ME.gameSince || Date.now();
+      gd.textContent = "играешь " + fmtDur(Date.now() - since);
+    };
+    upd();
+    profTimer = setInterval(upd, 30000);
+  } else {
+    gr.style.display = "none";
+  }
+  $("profGameSave").onclick = ()=>{
+    const v = $("profGameInput").value.trim();
+    if(!v){ toast("Введи название игры"); return; }
+    ME.game = v;
+    ME.gameSince = Date.now();
+    saveAccount();
+    renderProfile("me");
+    toast(`Профиль обновлён — друзья видят «играет в <b>${esc(v)}</b>»`);
+    netBeat();
+  };
+  $("profGameClear").onclick = ()=>{
+    ME.game = null;
+    ME.gameSince = 0;
+    saveAccount();
+    renderProfile("me");
+    netBeat();
+  };
+  /* свой статус-текст: готовые чипы + свой вариант; авто-«отошёл» показывается отдельно */
+  $("profStatusInput").value = ME.statusText || "";
+  $("profStatusCur").innerHTML = mySt
+    ? `Сейчас: <b style="color:${mySt.away?"var(--amber)":"var(--green)"}">${esc(mySt.text)}</b>${mySt.away&&mySt.awaySince?` · ${fmtDur(Date.now()-mySt.awaySince*1000)}`:``}${mySt.away?` · снимется сам, когда вернёшься`:``}`
+    : "Статус не задан — через 5 минут бездействия Orbit поставит «отошёл» сам";
+  document.querySelectorAll(".chipSt").forEach(b=>{
+    b.classList.toggle("sel", ME.statusText === b.dataset.st);
+    b.onclick = ()=>{
+      ME.statusText = (ME.statusText === b.dataset.st) ? null : b.dataset.st;
+      saveAccount(); renderProfile("me"); netBeat();
+    };
+  });
+  $("profStatusSave").onclick = ()=>{
+    const v = $("profStatusInput").value.trim();
+    if(!v){ toast("Введи статус или нажми готовый"); return; }
+    ME.statusText = v.slice(0,40);
+    saveAccount(); renderProfile("me"); netBeat();
+    toast(`Статус обновлён — друзья видят «${esc(ME.statusText)}»`);
+  };
+  $("profStatusClear").onclick = ()=>{
+    ME.statusText = null;
+    saveAccount(); renderProfile("me"); netBeat();
+  };
 }
 function createCustomTag(name, color, serverId){
   name = String(name).trim().toUpperCase().replace(/[^А-ЯЁA-Z0-9_ ]/g,"").slice(0,14);
@@ -2917,7 +3572,8 @@ function openCallWindow(opts){
     participants: parts,
     startedAt: Date.now(),
     selfMicOff: false,
-    selfDeaf: false
+    selfDeaf: false,
+    ringing: !!opts.ringing
   };
   mutedUsers = {};
   share = null;
@@ -2973,6 +3629,10 @@ $("callPill").onclick = showCallWindow;
 })();
 function closeCallWindow(){
   if(shareStream){ try{ shareStream.getTracks().forEach(t=>t.stop()); }catch(e){} shareStream = null; }
+  if(roomShareStream){ try{ roomShareStream.getTracks().forEach(t=>t.stop()); }catch(e){} roomShareStream = null; }
+  roomShares = {};
+  roomShareActive = null;
+  closeShareOverlay();
   stopP2PMic();
   stopP2PCam();
   closeCallCtx();
@@ -2982,6 +3642,515 @@ function closeCallWindow(){
   share = null;
   mutedUsers = {};
   speakingId = null;
+}
+
+/* ================= КОМНАТНЫЙ ЗВОНОК (сетка до 10 человек, маяк сводит, медиа P2P) =================
+   Маяк хранит только СОСТАВ комнаты и пересылает крошечные offer/answer/ice
+   (типы call-offer/call-answer/call-ice). Аудио/видео/экран идут напрямую
+   между участниками: у каждого свой RTCPeerConnection с каждым (сетка). */
+function roomNotifyAll(obj){
+  if(!callRoom) return;
+  for(const nick of callRoom.participants){
+    if(String(nick).toLowerCase() === String(ME.name||"").toLowerCase()) continue;
+    netFetch("/api/net-send", {to: nick, type: obj.type, from: ME.name, data: Object.assign({room: callRoom.id}, obj.data||{})}, 5000);
+  }
+}
+function roomSendTo(nick, typ, data){
+  if(!callRoom) return Promise.resolve(false);
+  return netFetch("/api/net-send", {to: nick, type: typ, from: ME.name, data: Object.assign({room: callRoom.id}, data||{})}, 5000);
+}
+function roomPeer(nick){
+  if(!callRoom || !callRoom.pcs) return null;
+  return callRoom.pcs[String(nick).toLowerCase()] || null;
+}
+function roomAddParticipant(nick){
+  if(!callRoom || !nick) return false;
+  const low = String(nick).toLowerCase();
+  if(!callRoom.participants.includes(nick)) callRoom.participants.push(nick);
+  if(!callRoom.pcs[low]) callRoom.pcs[low] = {nick, pc:null, dc:null, stage:"idle", micSent:false, camSent:false, remoteStream:null};
+  renderCall(); renderRoomModal();
+  return true;
+}
+function roomRemoveParticipant(nick){
+  if(!callRoom || !nick) return false;
+  const low = String(nick).toLowerCase();
+  callRoom.participants = callRoom.participants.filter(n=>String(n).toLowerCase() !== low);
+  const p = callRoom.pcs[low];
+  if(p){ try{ if(p.pc) p.pc.close(); }catch(_){} delete callRoom.pcs[low]; }
+  /* ушёл — его шэр убираем; если показывали его, переключаемся на другой */
+  if(roomShares[low]){
+    const wasActive = roomShareActive === low;
+    delete roomShares[low];
+    if(wasActive){
+      roomShareActive = null;
+      const next = roomNewestShare();
+      if(next) roomActivateShare(next);
+      else { const sv=$("shareVideo"); if(sv){ sv.srcObject=null; sv.style.display="none"; $("shareFakeUI").style.display=""; } }
+    }
+  }
+  renderCall(); renderRoomModal();
+  return true;
+}
+function roomCloseAll(){
+  if(!callRoom) return;
+  for(const low of Object.keys(callRoom.pcs||{})){
+    const p = callRoom.pcs[low];
+    try{ if(p.pc) p.pc.close(); }catch(_){}
+  }
+  callRoom.pcs = {};
+}
+/* показать/спрятать полноэкранный входящий звонок (как на телефоне) */
+let incomingRingTimer = null;
+function startIncomingRing(){
+  stopIncomingRing();
+  onIncomingCall();
+  /* рингтон зациклен: повторяем мелодию, пока экран звонка открыт */
+  incomingRingTimer = setInterval(()=>{ onIncomingCall(); }, 3400);
+}
+function stopIncomingRing(){ if(incomingRingTimer){ clearInterval(incomingRingTimer); incomingRingTimer = null; } }
+function showIncomingCall(name, sub, opts){
+  opts = opts || {};
+  $("inCallAv").innerHTML = opts.avatar ? `<img src="${opts.avatar}" alt="">` : (String(name||"?")[0]||"?").toUpperCase();
+  $("inCallAv").style.background = opts.g ? `linear-gradient(135deg,${opts.g[0]},${opts.g[1]})` : `linear-gradient(135deg,#22d3ee,#8b5cf6)`;
+  $("inCallName").textContent = name || "Звонок";
+  /* реальный тег абонента на текущем сервере (роль), если знаем его */
+  const tagEl = $("inCallTag");
+  const tag = (opts && opts.tag) || "";
+  tagEl.innerHTML = tag && tag !== "MEMBER" ? tagChip(tag) : "";
+  $("inCallSub").textContent = sub || "Входящий звонок…";
+  $("inCallDot").className = "dot" + ((opts && opts.amber) ? " amber" : "");
+  if(opts.roomCode){ $("inCallRoom").style.display = ""; $("inCallRoom").textContent = "Комната " + opts.roomCode; }
+  else $("inCallRoom").style.display = "none";
+  $("incomingCall").classList.add("open");
+  startIncomingRing();
+}
+function hideIncomingCall(){ stopIncomingRing(); $("incomingCall").classList.remove("open"); }
+$("inCallMini").onclick = ()=>{ hideIncomingCall(); toast("Звонок в фоне — прими его, когда удобно"); };
+/* ===== создание комнаты ===== */
+async function roomCreate(){
+  if(roomBusy) return;
+  roomBusy = true;
+  $("roomErr").textContent = "";
+  try{
+    if(!netUp){ $("roomErr").textContent = "Маяк не отвечает — создание комнаты требует сервера."; return; }
+    if(callRoom){ $("roomErr").textContent = "Ты уже в комнате " + callRoom.id + "."; return; }
+    const j = await netFetch("/api/call-create", {nick: ME.name, name: "Звонок"}, 7000);
+    if(!j || !j.ok){ $("roomErr").textContent = (j && j.error) || "Не получилось создать комнату."; return; }
+    callRoom = {id: j.room, name: j.name || "Звонок", participants: [ME.name], pcs: {}};
+    renderRoomModal();
+    openCallWindow({title: "Комнатный звонок · " + j.room, participants: []});
+    call.roomId = j.room;
+    toast(`Комната создана — код <b>${esc(j.room)}</b>. Пригласи друзей по нику или кодом.`);
+  }catch(e){ $("roomErr").textContent = e.message || "Ошибка создания комнаты"; }
+  finally{ roomBusy = false; }
+}
+/* ===== вход по коду ===== */
+async function roomJoin(code){
+  if(roomBusy) return;
+  roomBusy = true;
+  $("roomErr").textContent = "";
+  try{
+    const room = String(code||"").trim().toUpperCase();
+    if(!room){ $("roomErr").textContent = "Введи код комнаты."; return; }
+    if(callRoom && callRoom.id === room){ $("roomErr").textContent = "Ты уже в этой комнате."; return; }
+    const j = await netFetch("/api/call-join", {nick: ME.name, room}, 7000);
+    if(!j || !j.ok){ $("roomErr").textContent = (j && j.error) || "Комната не найдена."; return; }
+    const parts = j.participants || [];
+    callRoom = {id: j.room, name: j.name || "Звонок", participants: parts, pcs: {}};
+    for(const n of parts) roomAddParticipant(n);
+    renderRoomModal();
+    openCallWindow({title: "Комнатный звонок · " + j.room, participants: []});
+    call.roomId = j.room;
+    /* подключаемся ко всем, кто уже в комнате */
+    for(const n of parts){
+      if(String(n).toLowerCase() === String(ME.name).toLowerCase()) continue;
+      roomConnectPeer(n);
+    }
+    toast("Ты в комнате — подключаю участников…");
+  }catch(e){ $("roomErr").textContent = e.message || "Ошибка входа"; }
+  finally{ roomBusy = false; }
+}
+/* ===== приглашение друга по нику ===== */
+async function roomInvite(nick){
+  if(!callRoom){ $("roomErr").textContent = "Сначала создай комнату."; return; }
+  const target = String(nick||"").trim();
+  if(!target){ $("roomErr").textContent = "Введи ник друга."; return; }
+  if(String(target).toLowerCase() === String(ME.name).toLowerCase()){ $("roomErr").textContent = "Это ты сам."; return; }
+  $("roomErr").textContent = "";
+  const j = await roomSendTo(target, "call-invite", {room: callRoom.id, name: callRoom.name || "Звонок", inviter: ME.name});
+  if(j && j.ok) toast(`Приглашение отправлено <b>${esc(target)}</b> — как примет, подключится сам`);
+  else $("roomErr").textContent = "Маяк не принял приглашение — проверь ник.";
+}
+/* входящее приглашение: центрированное окно с принять/отклонить */
+function handleCallInvite(from, data){
+  const room = (data && data.room) || "";
+  const inviter = (data && data.inviter) || from;
+  /* реальная аватарка и тег приглашающего — по нику из USERS */
+  const peerKey = Object.keys(USERS).find(k=>USERS[k] && String(USERS[k].name||"").toLowerCase() === String(inviter||"").toLowerCase());
+  const u = USERS[peerKey] || null;
+  callRoomInvite = {from, room, name: (data && data.name) || "Звонок", inviter};
+  showIncomingCall(inviter, "приглашает в звонок", {roomCode: room, avatar: u && u.avatar, g: u && u.g, tag: (u && tagOf(peerKey)) || ""});
+}
+/* ===== P2P между участниками (сетка) — offer/answer/ice через маяк ===== */
+function roomWirePeer(p, nick, offerer){
+  if(!p.pc) return;
+  if(p.dc){
+    p.dc.onmessage = ev=>{
+      let m; try{ m = JSON.parse(ev.data); }catch(e){ return; }
+      if(m.type === "room-reneg") roomHandleReneg(p, m.offer);
+      else if(m.type === "room-reneg-answer"){ if(p.pc) p.pc.setRemoteDescription({type:"answer", sdp:m.answer}).catch(()=>{}); }
+      else if(m.type === "room-share") roomSetShareOn(nick, !!m.on);
+    };
+  }
+  p.pc.ontrack = ev=>{
+    const s = ev.streams && ev.streams[0];
+    if(s && s.getAudioTracks().length){
+      p.remoteStream = s;
+      const a = $("roomAudio" + safeId(nick));
+      if(a){ a.srcObject = s; a.play().catch(()=>{}); }
+    }
+    if(s && s.getVideoTracks().length){
+      const low = String(nick).toLowerCase();
+      const cur = roomShares[low];
+      roomShares[low] = {nick, stream:s, ts:Date.now(), on: cur ? cur.on : false};
+      /* декодируем и показываем ТОЛЬКО один шэр: активный — или первый/последний, если ещё нет */
+      if(roomShares[low].on){
+        if(!roomShareActive) roomActivateShare(low);
+        else if(roomShareActive === low){ const sv=$("shareVideo"); if(sv && sv.srcObject !== s){ sv.srcObject = s; sv.style.display="block"; $("shareFakeUI").style.display="none"; } }
+        /* иначе — уже показывается другой: новый шэр не перехватывает, остаётся свёрнутым */
+      }
+    }
+    renderCall();
+  };
+  p.pc.onconnectionstatechange = ()=>{
+    if(p.pc && (p.pc.connectionState === "disconnected" || p.pc.connectionState === "failed")){
+      /* канал с участником упал — маяк переподключит, пробуем сами */
+      setTimeout(()=>{ try{ if(p.pc) p.pc.restartIce(); }catch(_){} }, 1200);
+    } else if(p.pc && p.pc.connectionState === "connected"){
+      renderCall();
+    }
+  };
+}
+function safeId(s){ return String(s||"").replace(/[^a-zA-Z0-9_]/g,"_"); }
+async function roomConnectPeer(nick){
+  if(!callRoom || !netUp) return;
+  const low = String(nick).toLowerCase();
+  if(low === String(ME.name||"").toLowerCase()) return;
+  if(callRoom.pcs[low] && callRoom.pcs[low].pc && callRoom.pcs[low].stage === "offer") return;
+  roomAddParticipant(nick);
+  const p = callRoom.pcs[low];
+  let pc;
+  try{
+    pc = new RTCPeerConnection(RTC_CONFIG);
+    const dc = pc.createDataChannel("orbit-room");
+    p.pc = pc; p.dc = dc; p.stage = "offer";
+    roomWirePeer(p, nick, true);
+    /* локальные треки (микрофон/камера) добавляем во все PC комнаты */
+    const loc = roomLocalStream();
+    if(loc && loc.getTracks().length){ loc.getTracks().forEach(t=>{ try{ pc.addTrack(t, loc); }catch(_){} }); p.micSent = true; p.camSent = true; }
+    /* если уже идёт трансляция экрана — новый участник сразу получит её */
+    if(roomShareStream && roomShareStream.getVideoTracks().length){
+      const vt = roomShareStream.getVideoTracks()[0];
+      try{ pc.addTrack(vt, new MediaStream([vt])); }catch(_){}
+      if(dc){ dc.onopen = ()=>{ try{ dc.send(JSON.stringify({type:"room-share", on:true})); }catch(_){} }; }
+    }
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    const sdp = await waitGather(pc, 5000);
+    await roomSendTo(nick, "call-offer", {sdp, name: ME.name});
+  }catch(e){
+    try{ if(pc) pc.close(); }catch(_){}
+    p.pc = null; p.stage = "idle";
+  }
+}
+async function handleRoomOffer(from, data){
+  const room = (data && data.room) || "";
+  if(!callRoom || callRoom.id !== room) return;
+  const name = (data && data.name) || from || "Участник";
+  const low = String(from).toLowerCase();
+  roomAddParticipant(name);
+  const p = callRoom.pcs[low];
+  if(p.pc){ try{ p.pc.close(); }catch(_){} }
+  let pc;
+  try{
+    pc = new RTCPeerConnection(RTC_CONFIG);
+    p.pc = pc; p.dc = null; p.stage = "answer";
+    pc.ondatachannel = ev=>{ p.dc = ev.channel; if(p.dc){ p.dc.onmessage = ev2=>{ let m; try{m=JSON.parse(ev2.data);}catch(e){return;} if(m.type==="room-reneg") roomHandleReneg(p, m.offer); else if(m.type==="room-reneg-answer"){ if(p.pc) p.pc.setRemoteDescription({type:"answer", sdp:m.answer}).catch(()=>{}); } else if(m.type==="room-share") roomSetShareOn(from, !!m.on); }; } };
+    roomWirePeer(p, from, false);
+    const loc = roomLocalStream();
+    if(loc && loc.getTracks().length){ loc.getTracks().forEach(t=>{ try{ pc.addTrack(t, loc); }catch(_){} }); p.micSent = true; p.camSent = true; }
+    await pc.setRemoteDescription({type:"offer", sdp:data.sdp});
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    const sdp = await waitGather(pc, 5000);
+    await roomSendTo(from, "call-answer", {sdp, name: ME.name});
+  }catch(e){
+    try{ if(pc) pc.close(); }catch(_){}
+    p.pc = null; p.stage = "idle";
+  }
+}
+async function handleRoomAnswer(from, data){
+  const room = (data && data.room) || "";
+  const p = roomPeer(from);
+  if(!callRoom || callRoom.id !== room || !p || !p.pc) return;
+  try{ await p.pc.setRemoteDescription({type:"answer", sdp:data.sdp}); }catch(e){}
+}
+/* единый локальный стрим комнаты: микрофон + камера (включается кнопками) */
+let roomMicStream = null, roomCamStream = null, roomCamTrackAdded = false;
+function roomLocalStream(){
+  if(roomMicStream || roomCamStream) return roomMicStream || roomCamStream;
+  return null;
+}
+async function roomEnsureMic(){
+  if(roomMicStream && roomMicStream.getAudioTracks().some(t=>t.readyState === "live")) return true;
+  try{
+    roomMicStream = await navigator.mediaDevices.getUserMedia({audio:true});
+    for(const low of Object.keys(callRoom ? callRoom.pcs : {})){
+      const p = callRoom.pcs[low];
+      if(p.pc && !p.micSent){ try{ p.pc.addTrack(roomMicStream.getAudioTracks()[0], roomMicStream); p.micSent = true; roomReneg(p); }catch(_){} }
+    }
+    return true;
+  }catch(e){ roomMicStream = null; return false; }
+}
+async function roomEnsureCam(){
+  if(roomCamStream && roomCamStream.getVideoTracks().some(t=>t.readyState === "live")) return true;
+  try{
+    roomCamStream = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720}}, audio:false});
+    for(const low of Object.keys(callRoom ? callRoom.pcs : {})){
+      const p = callRoom.pcs[low];
+      if(p.pc && !p.camSent){ try{ p.pc.addTrack(roomCamStream.getVideoTracks()[0], roomCamStream); p.camSent = true; roomReneg(p); }catch(_){} }
+    }
+    return true;
+  }catch(e){ roomCamStream = null; return false; }
+}
+async function roomReneg(p){
+  if(!p || !p.pc || !p.dc || p.pc.signalingState !== "stable" || p.renegBusy) return;
+  p.renegBusy = true;
+  try{
+    const offer = await p.pc.createOffer();
+    await p.pc.setLocalDescription(offer);
+    const sdp = await waitGather(p.pc, 2500);
+    p.dc.send(JSON.stringify({type:"room-reneg", offer:sdp}));
+  }catch(e){}
+  p.renegBusy = false;
+}
+async function roomHandleReneg(p, offer){
+  if(!p || !p.pc) return;
+  try{
+    await p.pc.setRemoteDescription({type:"offer", sdp:offer});
+    const answer = await p.pc.createAnswer();
+    await p.pc.setLocalDescription(answer);
+    const sdp = await waitGather(p.pc, 2500);
+    if(p.dc) p.dc.send(JSON.stringify({type:"room-reneg-answer", answer:sdp}));
+  }catch(e){}
+}
+/* ===== выход из комнаты (реальный выход: остальные остаются в звонке) ===== */
+async function roomLeave(){
+  if(!callRoom) return;
+  const id = callRoom.id;
+  roomCloseAll();
+  try{ await netFetch("/api/call-leave", {nick: ME.name, room: id}, 6000); }catch(e){}
+  roomNotifyAll({type:"call-leave"});
+  callRoom = null;
+  if(roomShareStream){ try{ roomShareStream.getTracks().forEach(t=>t.stop()); }catch(e){} roomShareStream = null; }
+  roomShares = {};
+  roomShareActive = null;
+  if(roomMicStream){ try{ roomMicStream.getTracks().forEach(t=>t.stop()); }catch(e){} roomMicStream = null; }
+  if(roomCamStream){ try{ roomCamStream.getTracks().forEach(t=>t.stop()); }catch(e){} roomCamStream = null; }
+  roomCamTrackAdded = false;
+  document.querySelectorAll("[id^=roomAudio_]").forEach(a=>{ a.srcObject = null; });
+  renderRoomModal();
+  if(call && call.roomId){ closeCallWindow(); }
+  renderChannels();
+}
+/* вкладка комнаты в модалке */
+function renderRoomModal(){
+  const box = $("roomCodeBox");
+  if(!box) return;
+  if(callRoom){
+    box.style.display = "block";
+    $("roomCodeVal").textContent = callRoom.id;
+    /* участники комнаты — кто реально в звонке, с живыми аватарками */
+    $("roomMembers").innerHTML = (callRoom.participants||[ME.name]).map(roomNickChip).join("");
+  } else {
+    box.style.display = "none";
+  }
+}
+/* чип участника комнаты: живая аватарка + ник (по нику из USERS, не обязательно друг) */
+function roomNickChip(nick){
+  const self = String(nick).toLowerCase() === String(ME.name||"").toLowerCase();
+  const low = String(nick).toLowerCase();
+  const u = USERS[Object.keys(USERS).find(k=>USERS[k] && String(USERS[k].name||"").toLowerCase() === low)] || null;
+  const nm = self ? (ME.name||"Ты") : (u ? u.name : nick);
+  const av = self ? ME.avatar : (u ? u.avatar : null);
+  const g = self ? ME.g : (u ? u.g : ["#22d3ee","#8b5cf6"]);
+  return `<span class="rmChip" title="${esc(nick)}"><span class="rmAv" style="background:linear-gradient(135deg,${g[0]},${g[1]})">${av?`<img src="${av}" alt="">`:String(nm[0]||"?").toUpperCase()}</span>${esc(nm)}</span>`;
+}
+/* вызовы кнопок */
+$("roomCreate").onclick = roomCreate;
+$("roomCopy").onclick = ()=>{ if(callRoom){ copyText(callRoom.id); } else toast("Сначала создай комнату"); };
+$("roomInviteBtn").onclick = ()=>{ roomInvite($("roomInviteNick").value); $("roomInviteNick").value=""; };
+$("roomJoinBtn").onclick = ()=>{ roomJoin($("roomJoinCode").value); $("roomJoinCode").value=""; };
+$("callInviteBtn").onclick = ()=>{ renderRoomModal(); openModal("callRoomModal"); };
+/* принять / отклонить входящий (и 1:1, и комнату) */
+$("inCallDecline").onclick = async ()=>{
+  if(callRoomInvite && callRoomInvite.room){
+    /* отклонили приглашение в комнату — просто закрываем */
+    callRoomInvite = null;
+    hideIncomingCall();
+    toast("Приглашение отклонено");
+    return;
+  }
+  if(pendingCallFrom){
+    /* реальный отказ: звонящий увидит «отклонил(а) звонок» */
+    try{ await netFetch("/api/net-send", {to: pendingCallFrom, type:"call-decline", from: ME.name, data:{name: ME.name}}, 6000); }catch(e){}
+    toast(`Звонок от <b>${esc(pendingCallFrom)}</b> отклонён`);
+  }
+  pendingCallFrom = null;
+  pendingCallData = null;
+  hideIncomingCall();
+};
+$("inCallAccept").onclick = async ()=>{
+  if(callRoomInvite && callRoomInvite.room){
+    const room = callRoomInvite.room;
+    callRoomInvite = null;
+    hideIncomingCall();
+    await roomJoin(room);
+    return;
+  }
+  if(pendingCallFrom){
+    hideIncomingCall();
+    await acceptPendingCall(pendingCallFrom, pendingCallData);
+  }
+  pendingCallFrom = null;
+  pendingCallData = null;
+};
+let pendingCallFrom = null, pendingCallData = null;
+/* центрированный входящий для 1:1 звонков: ждём решения, пока не ответим */
+async function acceptPendingCall(from, data){
+  const name = (data && data.name) || from || "Собеседник";
+  try{
+    const pc = new RTCPeerConnection(RTC_CONFIG);
+    p2p = {pc, dc:null, remoteId:null, remoteName:name, stage:"net", remoteTrackSent:false,
+           autoFriend: false, pendingAction: "call"};
+    p2pOffer = null;
+    pc.ondatachannel = ev=>{ p2p.dc = ev.channel; wireDataChannel(ev.channel, pc); };
+    wirePCState(pc);
+    pc.ontrack = ev=>{
+      const s = ev.streams[0];
+      if(s && s.getVideoTracks().length){ if(p2p && p2p.incomingKind === "cam") showRemoteCam(s); else showRemoteShare(s); }
+      if(s && s.getAudioTracks().length) setRemoteAudio(s);
+    };
+    await pc.setRemoteDescription({type:"offer", sdp:data.sdp});
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    const sdp = await waitGather(pc, 5000);
+    await netFetch("/api/net-send", {to: from, type:"answer", from: ME.name, data:{sdp, name: ME.name}}, 8000);
+    toast(`Принял(а) звонок — <b>${esc(name)}</b>`);
+  }catch(e){
+    p2p = null; p2pOffer = null;
+    toast("Не получилось принять звонок: " + e.message);
+  }
+}
+/* плитка участника комнаты (по нику, без USERS-лукапа — не обязательно друг) */
+function roomTileHTML(nick){
+  const self = String(nick).toLowerCase() === String(ME.name||"").toLowerCase();
+  const low = String(nick).toLowerCase();
+  const p = callRoom && callRoom.pcs ? callRoom.pcs[low] : null;
+  const live = !!(p && p.pc && (p.pc.connectionState === "connected" || p.pc.connectionState === "completed"));
+  const u = USERS[Object.keys(USERS).find(k=>USERS[k] && String(USERS[k].name||"").toLowerCase() === low)] || null;
+  const nm = self ? (ME.name||"Ты") : (u ? u.name : nick);
+  const av = self ? ME.avatar : (u ? u.avatar : null);
+  const g = self ? ME.g : (u ? u.g : ["#22d3ee","#8b5cf6"]);
+  const muted = !!mutedUsers[low];
+  const sharing = !!roomShares[low] && roomShares[low].on;
+  return `<div class="cTile ${muted?"mutedBy":""}" data-uid="${esc(nick)}" data-room="1">
+    ${sharing?`<span class="scrBadge">ЭКРАН</span>`:""}
+    <div class="av" style="background:linear-gradient(135deg,${g[0]},${g[1]})"><span class="avCircle">${av?`<img src="${av}" alt="">`:String(nm[0]||"?").toUpperCase()}</span></div>
+    <div class="nm">${esc(nm)}</div>
+    <div class="stt">${self?"это ты":(live?"в звонке · P2P":"подключаюсь…")}</div>
+    <button class="muteBtn ${muted?"muted":""}" data-mute="${esc(nick)}" title="Заглушить">${ic(muted?"micOff":"mic")}</button>
+    <audio id="roomAudio_${safeId(nick)}" autoplay style="display:none"></audio>
+  </div>`;
+}
+/* ===== шэр экрана в комнатном звонке: своя трансляция всем по mesh + «один активный» ===== */
+async function roomStartShare(){
+  if(!callRoom) return false;
+  if(roomShareStream) return true;
+  let stream = null;
+  try{
+    if(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia){
+      /* реальный захват экрана (Android/ПК); на iPhone Safari его нет — честно скажем ниже */
+      stream = await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:30}}, audio:false});
+    }
+  }catch(e){ stream = null; }
+  if(!stream){
+    toast(isTouchDev ? "Реальный захват экрана недоступен в этом браузере (на iPhone Safari нет getDisplayMedia) — включи камеру или шэрь с Android/ПК" : "Захват экрана недоступен — разреши доступ в системе");
+    return false;
+  }
+  roomShareStream = stream;
+  stream.getVideoTracks().forEach(tr=>tr.addEventListener("ended", ()=>{ roomStopShare(); }));
+  const vt = stream.getVideoTracks()[0];
+  /* отдельный MediaStream только с экраном — чтобы приёмник не путал его с камерой */
+  const shareOnly = new MediaStream([vt]);
+  for(const low of Object.keys(callRoom.pcs||{})){
+    const p = callRoom.pcs[low];
+    if(p && p.pc && p.pc.connectionState === "connected"){
+      try{ p.pc.addTrack(vt, shareOnly); }catch(_){}
+      try{ roomReneg(p); }catch(_){}
+      if(p.dc){ try{ p.dc.send(JSON.stringify({type:"room-share", on:true})); }catch(_){} }
+    }
+  }
+  renderCall();
+  return true;
+}
+function roomStopShare(){
+  if(!roomShareStream) return;
+  try{ roomShareStream.getTracks().forEach(t=>t.stop()); }catch(e){}
+  roomShareStream = null;
+  for(const low of Object.keys(callRoom ? callRoom.pcs : {})){
+    const p = callRoom.pcs[low];
+    if(p && p.dc){ try{ p.dc.send(JSON.stringify({type:"room-share", on:false})); }catch(_){} }
+  }
+  renderCall();
+  toast("Трансляция остановлена");
+}
+/* входящее уведомление о шэре участника комнаты */
+function roomSetShareOn(nick, on){
+  if(!callRoom) return;
+  const low = String(nick||"").toLowerCase();
+  if(on){
+    if(!roomShares[low]) roomShares[low] = {nick, stream:null, ts:Date.now(), on:true};
+    else { roomShares[low].on = true; roomShares[low].ts = Date.now(); roomShares[low].nick = nick; }
+    /* декодируем только один шэр: если активного нет — показываем этот */
+    if(!roomShareActive) roomActivateShare(low);
+    renderCall();
+  } else {
+    const wasActive = roomShareActive === low;
+    delete roomShares[low];
+    if(wasActive){
+      roomShareActive = null;
+      const next = roomNewestShare();
+      if(next) roomActivateShare(next);
+      else { const sv=$("shareVideo"); if(sv){ sv.srcObject=null; sv.style.display="none"; $("shareFakeUI").style.display=""; } }
+    }
+    renderCall();
+  }
+}
+function roomNewestShare(){
+  let best=null, bestTs=0;
+  for(const k of Object.keys(roomShares)){
+    if(roomShares[k].on && roomShares[k].stream && roomShares[k].ts >= bestTs){ best=k; bestTs=roomShares[k].ts; }
+  }
+  return best;
+}
+function roomActivateShare(low){
+  const e = roomShares[low];
+  if(!e) return;
+  roomShareActive = low;
+  const sv = $("shareVideo");
+  if(sv && e.stream){ sv.srcObject = e.stream; sv.style.display = "block"; $("shareFakeUI").style.display = "none"; }
+  renderCall();
 }
 function startCallTimer(){
   clearInterval(callTimer);
@@ -2999,7 +4168,13 @@ function renderCall(){
   $("callAlone").classList.toggle("hidden", peerLive || call.participants.length > 1);
   $("callTitle").textContent = call.title;
   const pids = call.participants.filter(p=>USERS[p]).concat(["me"]);
-  $("callCount").textContent = pids.length;
+  if(call.ringing && !call.roomId){
+    /* идёт дозвон: собеседник видит полноэкранный экран входящего звонка */
+    $("callTitle").textContent = "Звоним: " + String(call.title||"Звонок").replace(/^Звонок:\s*/,"");
+    $("callCount").textContent = "ждём ответа…";
+  } else {
+    $("callCount").textContent = pids.length;
+  }
   const camOn = !!(p2pCamStream && p2pCamStream.getVideoTracks().some(t=>t.readyState === "live"));
   $("callCam").classList.toggle("on", camOn);
   const opt = share ? (SHARE_OPTS.find(o=>o.id===share.mode)||SHARE_OPTS[0]) : null;
@@ -3019,6 +4194,57 @@ function renderCall(){
   $("callDeaf").innerHTML = call.selfDeaf ? ic("phonesOff") : ic("phones");
   $("callDeaf").classList.toggle("off", !!call.selfDeaf);
   const grid = $("callGrid");
+  /* комнатный звонок — плитки по никам (не обязательно друзья), сетка до 10 */
+  if(call.roomId && callRoom){
+    const meLow = String(ME.name||"").toLowerCase();
+    const nicks = [ME.name].concat((callRoom.participants||[]).filter(n=>String(n).toLowerCase() !== meLow));
+    $("callCount").textContent = nicks.length;
+    grid.innerHTML = nicks.map(nick=>roomTileHTML(nick)).join("");
+    grid.querySelectorAll("[data-mute]").forEach(b=>b.onclick=()=>{
+      const uid = b.dataset.mute;
+      const low = String(uid).toLowerCase();
+      mutedUsers[low] = !mutedUsers[low];
+      const nm = uid === ME.name ? "микрофон" : uid;
+      toast(mutedUsers[low] ? `<b>${esc(nm)}</b> заглушен(а) тобой` : `<b>${esc(nm)}</b> снова слышна`);
+      renderCall();
+    });
+    /* — шэр экрана в комнате: своя трансляция или ОДИН активный чужой — */
+    const rsv = $("shareVideo");
+    const roomAct = roomShareActive && roomShares[roomShareActive];
+    if(roomShareStream){
+      share = {mode:"screen", stream:roomShareStream, q:shareQ||"1080", fps:shareFps||"60"};
+    } else if(roomAct && roomAct.stream){
+      share = {mode:"screen", remote:true, remoteName:roomAct.nick, startedAt:roomAct.ts, stream:roomAct.stream};
+    } else {
+      share = null;
+    }
+    $("shareTile").classList.toggle("hidden", !share);
+    $("callShareBtn").classList.toggle("sharing", !!roomShareStream);
+    if(share && share.stream && rsv){
+      rsv.srcObject = share.stream; rsv.style.display = "block"; $("shareFakeUI").style.display = "none";
+      $("shareMode").textContent = share.remote ? ("просмотр: "+(share.remoteName||"P2P")) : "твоя трансляция";
+      $("shareModeTag").textContent = share.remote ? "ВХОДЯЩАЯ" : "ТВОЯ";
+      $("shareSpecs").textContent = share.remote ? "P2P · WebRTC" : ((share.q||"1080")+" · "+(share.fps||"60")+" fps");
+    } else if(rsv){ rsv.srcObject = null; rsv.style.display = "none"; $("shareFakeUI").style.display = ""; }
+    /* переключатель: несколько шэров — показывается один, остальные свёрнуты (декодируется только один) */
+    const sw = $("roomShareSwitcher");
+    if(sw){
+      const list = Object.keys(roomShares).map(k=>roomShares[k]).filter(e=>e && e.on && e.stream);
+      sw.classList.toggle("hidden", list.length <= 1);
+      if(list.length > 1){
+        sw.innerHTML = "<span class='swLabel'>Экран:</span>" + list.map(e=>{
+          const on = String(e.nick).toLowerCase() === roomShareActive;
+          return `<button class="swChip ${on?"on":""}" data-swnick="${esc(e.nick)}">${on?"● ":"○ "}${esc(e.nick)}${on?"":" · свернут"}</button>`;
+        }).join("");
+        sw.querySelectorAll("[data-swnick]").forEach(b=>b.onclick=()=>{
+          roomActivateShare(String(b.dataset.swnick).toLowerCase());
+          toast(`Смотришь экран <b>${esc(b.dataset.swnick)}</b> — остальные свёрнуты, видеокарта не грузится`);
+          renderCall();
+        });
+      }
+    }
+    return;
+  }
   grid.innerHTML = pids.map(uid=>tileHTML(uid)).join("");
   grid.querySelectorAll("[data-mute]").forEach(b=>b.onclick=()=>{
     const uid = b.dataset.mute;
@@ -3027,7 +4253,7 @@ function renderCall(){
       toast(call.selfMicOff ? "Микрофон выключен" : "Микрофон включён");
     } else {
       mutedUsers[uid] = !mutedUsers[uid];
-      toast(mutedUsers[uid] ? `<b>${esc(USERS[uid].name)}</b> заглушен(а) тобой` : `<b>${esc(USERS[uid].name)}</b> снова слышна`);
+      toast(mutedUsers[uid] ? `<b>${esc(USERS[uid] && USERS[uid].name || uid)}</b> заглушен(а) тобой` : `<b>${esc(USERS[uid] && USERS[uid].name || uid)}</b> снова слышна`);
     }
     renderCall();
   });
@@ -3148,24 +4374,61 @@ $("callCam").onclick = async ()=>{
   }
 };
 $("callShareBtn").onclick = ()=>{
+  /* в комнате: начать/остановить трансляцию экрана (телефон — сразу весь экран) */
+  if(call && call.roomId && callRoom){
+    if(roomShareStream){ roomStopShare(); return; }
+    if(isTouchDev){ shareSel = "screen"; $("shareStart").click(); return; }
+    renderShareOpts();
+    openModal("modalShare");
+    return;
+  }
   if(share){ stopShare(); return; }
   renderShareOpts();
   openModal("modalShare");
 };
-/* Трансляция на весь экран — как фото по клику */
+/* Трансляция на весь экран — через оверлей (работает и на телефоне,
+   где нет requestFullscreen для видео). Клик по видео тоже разворачивает. */
 function shareFullscreen(){
   const v = $("shareVideo");
   if(!v || !v.srcObject){ toast("Полный экран — для живой трансляции или камеры"); return; }
-  if(document.fullscreenElement){ document.exitFullscreen().catch(()=>{}); return; }
-  if(v.requestFullscreen) v.requestFullscreen().catch(()=>toast("Полный экран недоступен"));
-  else toast("Полный экран не поддерживается");
+  let title = "Экран";
+  if(share && share.remoteName) title = "Экран: " + share.remoteName;
+  else if(share && share.mode === "cam") title = "Твоя камера";
+  else if(share) title = "Твоя трансляция";
+  openShareOverlay(v.srcObject, title);
+}
+function openShareOverlay(stream, title){
+  const ov = $("shareOverlay"), v = $("shareOverlayVideo");
+  if(!ov || !v) return;
+  v.srcObject = stream || null;
+  if(title) $("shareOverlayTitle").textContent = title;
+  ov.classList.remove("hidden");
+  if(v.play) v.play().catch(()=>{});
+}
+function closeShareOverlay(){
+  const ov = $("shareOverlay"), v = $("shareOverlayVideo");
+  if(v) v.srcObject = null;
+  if(ov) ov.classList.add("hidden");
 }
 $("shareFullscreen").onclick = e=>{ e.stopPropagation(); shareFullscreen(); };
 $("shareVideo").addEventListener("click", ()=>{ shareFullscreen(); });
+$("shareOverlayClose").onclick = closeShareOverlay;
+$("shareOverlay").addEventListener("click", e=>{ if(e.target === $("shareOverlay") || e.target === $("shareOverlayVideo")) closeShareOverlay(); });
+document.addEventListener("keydown", e=>{ if(e.key === "Escape" && $("shareOverlay") && !$("shareOverlay").classList.contains("hidden")) closeShareOverlay(); });
 $("shareStop").onclick = stopShare;
 $("callLeave").onclick = ()=>{
-  if(call && call.voiceId){ myVoice=null; renderChannels(); toast("Ты покинул(а) звонок"); }
-  else toast("Звонок завершён");
+  if(!call) return;
+  /* комнатный звонок: реальный выход — остальные остаются в звонке */
+  if(call.roomId && callRoom){
+    roomLeave();
+    return;
+  }
+  /* 1:1: говорим собеседнику, что выходим (он остаётся со своим окном), и гасим своё */
+  if(call.voiceId){ myVoice=null; renderChannels(); toast("Ты покинул(а) звонок"); }
+  else {
+    sendP2P({type:"call-end"});
+    toast("Ты завершил(а) звонок — собеседник останется, если захочет");
+  }
   closeCallWindow();
 };
 
@@ -3194,6 +4457,8 @@ function renderShareOpts(){
   $("shareOpts").querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{ shareSel=b.dataset.opt; renderShareOpts(); });
 }
 function stopShare(){
+  /* в комнатном звонке «Остановить» гасит свою трансляцию всем участникам */
+  if(call && call.roomId && callRoom){ roomStopShare(); return; }
   if(shareStream){ try{ shareStream.getTracks().forEach(t=>t.stop()); }catch(e){} shareStream = null; }
   if(share && share.mode === "cam" && share.self) stopP2PCam();
   share = null;
@@ -3204,6 +4469,14 @@ $("shareStart").onclick = async ()=>{
   if(!call){
     closeModal();
     toast("Сначала войди в звонок: голосовой канал слева или кнопка звонка у друга в ЛС");
+    return;
+  }
+  /* комнатный звонок: трансляция уходит всем участникам по P2P-сетке */
+  if(call.roomId && callRoom){
+    closeModal();
+    if(roomShareStream){ roomStopShare(); return; }
+    const ok = await roomStartShare();
+    if(ok) toast("Трансляция экрана начата — участники комнаты видят её в звонке");
     return;
   }
   const label = (SHARE_OPTS.find(o=>o.id===shareSel)||SHARE_OPTS[0]).label;
@@ -3221,7 +4494,7 @@ $("shareStart").onclick = async ()=>{
   if(!stream){
     share = {mode:shareSel, startedAt:Date.now(), real:false, q:shareQ, fps:shareFps};
     closeModal(); renderCall();
-    toast(`Трансляция (демо): <b>${label}</b> · ${shareQ} · ${shareFps} fps — реальный захват недоступен`);
+    toast(`Трансляция (демо): <b>${label}</b> — реальный захват недоступен в этом браузере${isTouchDev ? " (на iPhone Safari нет getDisplayMedia — включи камеру или шэрь с Android/ПК)" : " (разреши доступ в системе)"}`);
     return;
   }
   shareStream = stream;
@@ -3312,6 +4585,286 @@ $("toolCall").onclick = ()=>{
     toast("Выбери друга в личных сообщениях, чтобы позвонить");
   }
 };
+/* «Позвонить снова» из тоста о пропущенном/отклонённом звонке */
+function callByName(nick){
+  const key = Object.keys(USERS).find(k=>USERS[k] && String(USERS[k].name||"").toLowerCase() === String(nick||"").toLowerCase());
+  if(key){ callFriend(key); return; }
+  toast(`<b>${esc(nick||"Собеседник")}</b> больше не в списке друзей`);
+}
+
+/* ================= ГРУППЫ (общий чат с друзьями — не сервер) ================= */
+let grpAddTo = null;
+function openGroupCreate(addToGid){
+  grpAddTo = addToGid || null;
+  const isAdd = !!grpAddTo;
+  $("grpModalTitle").textContent = isAdd ? "Добавить участников" : "Новая группа";
+  $("grpModalNote").textContent = isAdd
+    ? `Выбери друзей — добавим их в группу «${esc(GROUPS[grpAddTo].name)}» и пришлём приглашение.`
+    : "Группа — общий чат с друзьями: переписка, групповые звонки, список участников. Не сервер с каналами — просто группа.";
+  $("grpNameField").style.display = isAdd ? "none" : "";
+  $("grpPickLabel").textContent = isAdd ? "Новые участники" : "Участники (отметь, кого пригласить)";
+  $("grpCreateGo").textContent = isAdd ? "Добавить" : "Создать группу";
+  $("grpName").value = "";
+  const exclude = isAdd ? (GROUPS[grpAddTo].members||[]) : [];
+  const fr = Object.keys(FRIENDS).filter(f=>USERS[f] && !USERS[f].bot && !exclude.includes(f));
+  $("grpMembersList").innerHTML = fr.length ? fr.map(f=>{
+    const u = USERS[f];
+    return `<label class="grpPickRow"><input type="checkbox" value="${esc(f)}"><span class="av" style="background:linear-gradient(135deg,${u.g[0]},${u.g[1]})">${u.avatar?`<img src="${u.avatar}" alt="">`:String(u.name[0]||"?").toUpperCase()}</span>${esc(u.name)}</label>`;
+  }).join("") : `<div style="color:var(--faint);font-size:12.5px;padding:8px 2px">${isAdd?"Некого добавлять — все друзья уже в группе.":"Друзей пока нет — создай группу, а позже добавь друзей по нику."}</div>`;
+  openModal("modalGroupCreate");
+}
+$("grpCreateGo").onclick = ()=>{
+  if(grpAddTo){
+    addGroupMembers(grpAddTo, Array.from(document.querySelectorAll("#grpMembersList input:checked")).map(i=>i.value));
+    closeModal();
+    return;
+  }
+  const name = $("grpName").value.trim();
+  if(!name){ toast("Введи название группы"); return; }
+  const ids = Array.from(document.querySelectorAll("#grpMembersList input:checked")).map(i=>i.value);
+  const gid = "g" + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+  const acc = ACCENTS[Math.floor(Math.random()*ACCENTS.length)];
+  GROUPS[gid] = {id:gid, name, icon:String(name[0]||"G").toUpperCase(), grad:[acc.a, acc.b], members:ids, messages:[], createdAt:Date.now(), owner: myPeerId()};
+  saveAccount(); closeModal();
+  const payload = groupInvitePayload(gid);
+  for(const id of ids){ groupSendInvite(id, payload); }
+  openGroup(gid);
+  toast(`Группа <b>${esc(name)}</b> создана — приглашения отправлены`);
+};
+function groupInvitePayload(gid){
+  const g = GROUPS[gid];
+  return {gid, name:g.name, icon:g.icon, grad:g.grad, by:ME.name,
+    members:[{id:myPeerId(), name:ME.name}, ...g.members.map(m=>{ const mm=USERS[m]; return {id:m, name:mm?mm.name:m}; })]};
+}
+function groupSendInvite(id, payload){
+  const u = USERS[id]; if(!u) return;
+  if(p2pLive() && p2p.remoteId === id){
+    try{ p2p.dc.send(JSON.stringify({type:"group-invite", data:payload})); }catch(e){}
+  } else {
+    pendingP2PMsgs.push({id, type:"group-invite", gid:payload.gid, payload});
+    if(netUp && u.name) netConnectByName(u.name, null, "");
+  }
+}
+function openGroup(gid){
+  const g = GROUPS[gid]; if(!g){ toast("Группа не найдена"); return; }
+  mode = "home";
+  currentDM = null;
+  currentGroup = gid;
+  homeTab = null;
+  if(matchMedia("(max-width:900px)").matches){ $("server").classList.remove("mobOpen"); $("members").classList.remove("mobOpen"); }
+  /* прочитано */
+  groupUnread[gid] = 0;
+  let ch = false;
+  for(const m of g.messages){ if(m.u !== "me" && m.mid && !m.read){ m.read = true; ch = true; } }
+  if(ch) saveAccount();
+  renderRail(); renderChannels(); renderMessages(); renderMembers(); updateDock();
+}
+function addGroupMembers(gid, ids){
+  const g = GROUPS[gid]; if(!g) return;
+  const added = [];
+  for(const id of ids){ if(id && !g.members.includes(id)){ g.members.push(id); added.push(id); } }
+  if(!added.length){ toast("Отмечены уже добавленные участники"); return; }
+  const payload = groupInvitePayload(gid);
+  for(const id of g.members){ groupSendInvite(id, payload); }
+  saveAccount(); renderChannels(); renderMessages(); renderMembers();
+  toast(`Добавлено участников: <b>${added.length}</b> — им пришли приглашения`);
+}
+function leaveGroup(gid){
+  const g = GROUPS[gid]; if(!g) return;
+  delete GROUPS[gid]; delete groupUnread[gid];
+  currentGroup = null;
+  saveAccount();
+  switchToHome();
+  toast(`Ты вышел(ла) из группы <b>${esc(g.name)}</b>`);
+}
+/* групповой звонок: создаём комнату и приглашаем всех участников */
+async function groupCall(gid){
+  const g = GROUPS[gid]; if(!g) return;
+  if(!netUp){ toast("Маяк не отвечает — групповой звонок требует сервера"); return; }
+  if(callRoom){ toast("Ты уже в звонке — выйди или открой комнату"); return; }
+  await roomCreate();
+  if(!callRoom){ $("roomErr").textContent = "Не получилось создать комнату звонка."; renderRoomModal(); openModal("callRoomModal"); return; }
+  let invited = 0;
+  for(const mid of g.members){
+    const u = USERS[mid];
+    if(!u || u.bot) continue;
+    if(String(u.name||"").toLowerCase() === String(ME.name||"").toLowerCase()) continue;
+    await roomInvite(u.name);
+    invited++;
+  }
+  openCallWindow({title:"Групповой звонок: "+g.name, participants:[], ringing:false});
+  renderRoomModal();
+  toast(`Комната группы <b>${esc(g.name)}</b> создана — приглашения отправлены (${invited})`);
+}
+/* входящее сообщение группы по P2P */
+function addGroupMessage(gid, text, mid){
+  const g = GROUPS[gid];
+  if(!g || !p2p || !p2p.remoteId) return;
+  const rid = p2p.remoteId;
+  if(!g.members.includes(rid)) return;   // только участники
+  seenOnline[rid] = Date.now();
+  g.messages.push({u:rid, t:nowTime(), ts:Date.now(), text, mid:mid||null});
+  if(mid){ try{ p2p.dc.send(JSON.stringify({type:"msg-ack", mid})); }catch(e){} }
+  if(mode === "home" && currentGroup === gid){
+    if(mid){ try{ p2p.dc.send(JSON.stringify({type:"msg-read", mids:[mid]})); }catch(e){} }
+  } else if(mid){
+    groupUnread[gid] = (groupUnread[gid]||0) + 1;
+  }
+  if(document.hidden || !document.hasFocus()) notifyIncoming(rid, `[${g.name}] ${text}`);
+  if(document.hidden || mode !== "home" || currentGroup !== gid) playMsgSound();
+  saveAccount(); renderChannels(); renderMessages(); updateDock();
+}
+/* входящий стикер группы по P2P (кастомный доезжает вместе с данными) */
+function addGroupSticker(gid, sid, payload){
+  const g = GROUPS[gid];
+  if(!g || !p2p || !p2p.remoteId) return;
+  const rid = p2p.remoteId;
+  if(!g.members.includes(rid)) return;   // только участники
+  if(payload) ensureSticker(payload);
+  const s = stickers.find(x=>x.id===sid);
+  if(!s) return;
+  seenOnline[rid] = Date.now();
+  g.messages.push({u:rid, t:nowTime(), ts:Date.now(), sticker:sid});
+  if(mode === "home" && currentGroup === gid){
+    const last = g.messages[g.messages.length-1];
+    if(last && last.mid){}   // у стикеров нет mid — ack не нужен
+  } else {
+    groupUnread[gid] = (groupUnread[gid]||0) + 1;
+  }
+  if(document.hidden || !document.hasFocus()) notifyIncoming(rid, `[${g.name}] Стикер: ${s.label||""}`);
+  if(document.hidden || mode !== "home" || currentGroup !== gid) playMsgSound();
+  saveAccount(); renderChannels(); renderMessages(); updateDock();
+}
+/* приглашение в группу (создание или обновление состава) */
+function handleGroupInvite(m){
+  const d = (m && m.data) || {};
+  const gid = d.gid;
+  if(!gid || !p2p || !p2p.remoteId) return;
+  let g = GROUPS[gid];
+  const isNew = !g;
+  if(isNew){
+    g = GROUPS[gid] = {id:gid, name:d.name||"Группа", icon:d.icon||String((d.name||"Г")[0]||"G").toUpperCase(), grad:d.grad||["#22d3ee","#8b5cf6"], members:[], messages:[], createdAt:Date.now(), owner: null};
+  }
+  let roster = false;
+  for(const mb of (d.members||[])){
+    if(!mb || !mb.id) continue;
+    /* локальный id участника: если он уже есть в моих данных — его, иначе запасной */
+    const localId = resolveIdForName(mb.name, mb.id);
+    if(!USERS[localId]) USERS[localId] = {id:localId, name:mb.name||"Участник", g:["#39435c","#5865F2"], avatar:null, status:"offline", p2p:true};
+    if(!g.members.includes(localId)){ g.members.push(localId); roster = true; }
+  }
+  /* создатель — первый в списке приглашения */
+  const cr = d.members && d.members[0];
+  if(cr && cr.id && !g.owner) g.owner = resolveIdForName(cr.name, cr.id);
+  saveAccount(); renderChannels(); renderMessages(); renderMembers();
+  toast(isNew ? `Тебя добавили в группу <b>${esc(g.name)}</b>` : `Состав группы <b>${esc(g.name)}</b> обновлён`);
+}
+/* ================= ГРУППЫ: НАСТРОЙКИ, ПЕРЕИМЕНОВАНИЕ, ВЫХОД/УДАЛЕНИЕ ================= */
+let grpGrad = 0;
+function openGroupSet(gid){
+  const g = GROUPS[gid]; if(!g){ toast("Группа не найдена"); return; }
+  grpGrad = Math.max(0, SERVER_GRADS.findIndex(x=>x.a===g.grad[0]));
+  $("grpSetName").value = g.name;
+  $("grpSetIcon").value = g.icon || String(g.name[0]||"Г").toUpperCase();
+  gradRow($("grpSetColors"), grpGrad, i=>grpGrad=i);
+  const isOwner = g.owner && g.owner === myPeerId();
+  $("grpSetNote").innerHTML = isOwner
+    ? `Ты создатель — можешь переименовать, сменить значок или <b>удалить группу</b> у всех.`
+    : `Переименование и значок увидят все участники. Удалить группу может только создатель — ты можешь выйти.`;
+  $("grpDeleteBtn").style.display = isOwner ? "block" : "none";
+  grpSetGid = gid;
+  openModal("modalGroupSet");
+}
+let grpSetGid = null;
+$("grpSetSave").onclick = ()=>{
+  const gid = grpSetGid; const g = gid && GROUPS[gid];
+  if(!g){ closeModal(); return; }
+  const name = $("grpSetName").value.trim();
+  if(name.length < 2){ toast("Название группы — минимум 2 символа"); return; }
+  g.name = name;
+  g.icon = ($("grpSetIcon").value.trim() || name[0]).toUpperCase().slice(0,2);
+  g.grad = [SERVER_GRADS[grpGrad].a, SERVER_GRADS[grpGrad].b];
+  saveAccount();
+  groupBroadcast(gid, "group-meta", {gid, name:g.name, icon:g.icon, grad:g.grad});
+  closeModal();
+  renderChannels(); renderMessages(); renderMembers();
+  toast(`Группа <b>${esc(name)}</b> переименована — участники увидят это сами`);
+};
+$("grpDeleteBtn").onclick = ()=>deleteGroup(grpSetGid);
+$("grpLeaveBtn").onclick = ()=>{ leaveGroup(grpSetGid); closeModal(); };
+/* разослать управляющее сообщение всем участникам (meta/leave/delete) */
+function groupBroadcast(gid, type, data){
+  const g = GROUPS[gid]; if(!g) return;
+  for(const id of g.members){
+    const u = USERS[id]; if(!u || u.bot) continue;
+    if(p2pLive() && p2p.remoteId === id){
+      try{ p2p.dc.send(JSON.stringify({type, data})); }catch(e){}
+    } else {
+      pendingP2PMsgs.push({id, type:"group-ctrl", ctrlType:type, gid, data});
+      if(netUp && u.name) netConnectByName(u.name, null, "");
+    }
+  }
+}
+/* выйти из группы: у себя удаляем, участникам — «вышел(ла)» */
+function leaveGroup(gid){
+  const g = GROUPS[gid]; if(!g) return;
+  groupBroadcast(gid, "group-leave", {gid, name:ME.name});
+  delete GROUPS[gid]; delete groupUnread[gid];
+  currentGroup = null;
+  saveAccount();
+  switchToHome();
+  toast(`Ты вышел(ла) из группы <b>${esc(g.name)}</b>`);
+}
+/* удалить группу целиком (только создатель) — у всех исчезнет */
+function deleteGroup(gid){
+  const g = GROUPS[gid]; if(!g) return;
+  const isOwner = g.owner && g.owner === myPeerId();
+  if(!isOwner){ toast("Удалить группу может только создатель — ты можешь выйти"); return; }
+  groupBroadcast(gid, "group-delete", {gid, name:g.name});
+  delete GROUPS[gid]; delete groupUnread[gid];
+  currentGroup = null;
+  closeModal();
+  saveAccount();
+  switchToHome();
+  toast(`Группа <b>${esc(g.name)}</b> удалена у всех`);
+}
+/* участник переименовал группу / сменил значок */
+function handleGroupMeta(m){
+  const d = (m && m.data) || {};
+  const g = GROUPS[d.gid];
+  if(!g) return;
+  let changed = false;
+  if(d.name && d.name !== g.name){ g.name = d.name; changed = true; }
+  if(d.icon){ g.icon = d.icon; changed = true; }
+  if(d.grad && Array.isArray(d.grad) && d.grad.length === 2){ g.grad = d.grad; changed = true; }
+  if(!changed) return;
+  saveAccount(); renderChannels(); renderMessages(); renderMembers();
+  toast(`Группа обновлена: <b>${esc(g.name)}</b>`);
+}
+/* участник покинул группу */
+function handleGroupLeave(m){
+  const d = (m && m.data) || {};
+  const g = GROUPS[d.gid];
+  if(!g || !p2p || !p2p.remoteId) return;
+  const rid = p2p.remoteId;
+  if(g.members.includes(rid)) g.members = g.members.filter(x=>x !== rid);
+  const who = d.name || (USERS[rid] && USERS[rid].name) || "Участник";
+  g.messages.push({sys:`<b>${esc(who)}</b> вышел(ла) из группы`});
+  saveAccount(); renderChannels(); renderMessages(); renderMembers();
+  toast(`<b>${esc(who)}</b> покинул(а) группу`);
+}
+/* создатель удалил группу — убираем у всех */
+function handleGroupDelete(m){
+  const d = (m && m.data) || {};
+  const gid = d.gid;
+  if(!GROUPS[gid]) return;
+  const name = GROUPS[gid].name;
+  delete GROUPS[gid]; delete groupUnread[gid];
+  currentGroup = null;
+  saveAccount();
+  switchToHome();
+  toast(`Группа <b>${esc(name)}</b> удалена её создателем`);
+}
 /* Звонок другу одним кликом: из списка друзей, из «Рядом», из ЛС. */
 function callFriend(id){
   const u = USERS[id];
@@ -3323,13 +4876,23 @@ function callFriend(id){
     toast(`Маяк не отвечает — новый звонок <b>${esc(u.name)}</b> пока невозможен (нужен маяк для установки канала). Уже идущие P2P-звонки не затронуты.`);
     return;
   }
-  openCallWindow({friendId:id, title:"Звонок: "+u.name, participants:[id]});
+  openCallWindow({friendId:id, title:"Звонок: "+u.name, participants:[id], ringing: !live});
   if(live){
     toast(`Звоним <b>${esc(u.name)}</b>…`);
   } else if(netUp){
-    /* канала ещё нет, но маяк на связи — устанавливаем его сам, звонок уйдёт сам */
-    $("callNoConn").classList.remove("hidden");
-    toast(`Устанавливаю прямой канал с <b>${esc(u.name)}</b> через маяк…`);
+    /* канала ещё нет, но маяк на связи — окно показывает «Звоним… ждём ответа»,
+       пока собеседник не возьмёт трубку (или не отклонит/не ответит сам) */
+    $("callNoConn").classList.add("hidden");
+    toast(`Звоним <b>${esc(u.name)}</b>… Ждём ответа — у него полноэкранный экран звонка`);
+    /* страховка: если ответа нет 70 с (абонент офлайн или не слышит) —
+       сами показываем «не взял(а) трубку» и предлагаем перезвонить */
+    setTimeout(()=>{
+      if(call && call.ringing && !call.roomId && String(call.friendId||"") === String(id)){
+        call.ringing = false;
+        toast(`<b>${esc(u.name)}</b> не взял(а) трубку <button class="taBtn" onclick="callByName('${esc(u.name)}')">Позвонить снова</button>`);
+        closeCallWindow();
+      }
+    }, 70000);
     netConnectByName(u.name, null, "call");
   } else {
     $("callNoConn").classList.remove("hidden");
@@ -3340,7 +4903,9 @@ $("toolMembers").onclick = ()=>{
   if(mode==="server"){
     if(matchMedia("(max-width:900px)").matches) mobileNav("members");
     else toast("Список участников справа — сворачивается на узких экранах");
-  } else toast("В доме нет участников — это серверная штука");
+  } else if(mode==="home" && currentGroup){
+    mobileNav("members");
+  } else toast("Участники — на сервере или в группе");
 };
 /* мобильная навигация: каналы/сервер и участники — выезжающие панели */
 function mobileNav(which){
@@ -3651,15 +5216,19 @@ function wireDataChannel(dc, pc){
       try{
         if(!p2p.remoteId) p2p.remoteId = stablePeerId(m.name);
         p2p.remoteName = m.name;
+        /* реальная аватарка собеседника — прилетела вместе с hello */
+        if(p2p.remoteId && m.avatar){ USERS[p2p.remoteId] = USERS[p2p.remoteId] || {id:p2p.remoteId, name:m.name, g:["#2bd97c","#22d3ee"], status:"online", p2p:true}; if(USERS[p2p.remoteId].avatar !== m.avatar){ USERS[p2p.remoteId].avatar = m.avatar; saveAccount(); renderChannels(); renderMessages(); } }
         const recovering = p2p.recovering || p2p.dcDead;
         p2p.recovering = false; p2p.dcDead = false;
         if(recovering){ toast("Связь восстановлена — продолжаем"); }
         netReconnectTarget = null;   // канал поднялся — маяку больше нечего переподключать
         netReconnectTargetTs = 0;
         registerP2PUser(p2p.remoteId, m.name);
+        /* собеседник взял трубку — снимаем «Звоним…» */
+        if(call && call.ringing && !call.roomId){ call.ringing = false; renderCall(); }
         if(p2p.autoFriend && !FRIENDS[p2p.remoteId]){ p2p.autoFriend = false; sendFriendReq(p2p.remoteId); }
         if(p2p.pendingAction === "call" && USERS[p2p.remoteId]){ p2p.pendingAction = null; callFriend(p2p.remoteId); }
-        if(!p2p.helloSent){ p2p.helloSent = true; try{ dc.send(JSON.stringify({type:"hello", name: ME.name})); }catch(e){} }
+        if(!p2p.helloSent){ p2p.helloSent = true; try{ dc.send(JSON.stringify({type:"hello", name: ME.name, avatar: ME.avatar||null})); }catch(e){} }
         flushPendingP2P();
         p2pStatusText(`Соединение активно: <b style="color:var(--green)">${esc(m.name)}</b> · прямой канал`);
         if(!recovering) toast(`P2P-связь установлена с <b>${esc(m.name)}</b> — компьютер ↔ компьютер, без сервера`);
@@ -3668,6 +5237,16 @@ function wireDataChannel(dc, pc){
       addP2PMessage(m.text, m.mid);
     } else if(m.type === "chan-msg"){
       handleChanMsg(m.sid, m.cid, m.text, m.mid);
+    } else if(m.type === "group-msg"){
+      addGroupMessage(m.gid, m.text, m.mid);
+    } else if(m.type === "group-invite"){
+      handleGroupInvite(m);
+    } else if(m.type === "group-meta"){
+      handleGroupMeta(m);
+    } else if(m.type === "group-leave"){
+      handleGroupLeave(m);
+    } else if(m.type === "group-delete"){
+      handleGroupDelete(m);
     } else if(m.type === "msg-ack"){
       markMsgStatus(m.mid, "d");
     } else if(m.type === "msg-read"){
@@ -3676,6 +5255,7 @@ function wireDataChannel(dc, pc){
     } else if(m.type === "sticker"){
       if(!p2p || !p2p.remoteId) return;
       const sid = m.sid;
+      if(m.st) ensureSticker(m.st);   // кастомный стикер — добавляем, если нет
       const s = stickers.find(x=>x.id===sid);
       if(!s) return;
       const rid = p2p.remoteId;
@@ -3685,11 +5265,14 @@ function wireDataChannel(dc, pc){
       if(document.hidden || mode !== "home" || currentDM !== rid) playMsgSound();
       saveAccount(); renderChannels(); renderMessages();
     } else if(m.type === "file-meta"){
-      p2pRecvFile = {fid:m.fid, name:m.name, size:m.size, chunks:[], got:0, sid:m.sid, cid:m.cid, mid:m.mid};
+      p2pRecvFile = {fid:m.fid, name:m.name, size:m.size, chunks:[], got:0, sid:m.sid, cid:m.cid, mid:m.mid, gid:m.gid};
       p2pRecvFiles[m.fid||""] = p2pRecvFile;
       toast(`Получаю файл <b>${esc(m.name)}</b>…`);
     } else if(m.type === "chan-sticker"){
+      if(m.st) ensureSticker(m.st);
       handleChanSticker(m.sid, m.cid, m.sticker);
+    } else if(m.type === "group-sticker"){
+      addGroupSticker(m.gid, m.sticker, m.st);
     } else if(m.type === "server-share"){
       handleServerShare(m.srv);
     } else if(m.type === "file-chunk"){
@@ -3718,10 +5301,16 @@ function wireDataChannel(dc, pc){
       handleP2PTyping(m.name, m.server ? {server:m.server, channel:m.channel} : null);
     } else if(m.type === "cam-stop"){
       if(share && share.mode === "cam" && share.remote){ share = null; renderCall(); }
+    } else if(m.type === "call-end"){
+      /* собеседник реально вышел из звонка — закрываем окно, канал чата остаётся */
+      if(call && !call.roomId){
+        toast("Собеседник завершил звонок");
+        closeCallWindow();
+      }
     }
   };
   dc.onopen = ()=>{
-    if(p2p && p2p.pc === pc){ p2p.dcDead = false; p2p.lastPong = Date.now(); if(!p2p.helloSent){ p2p.helloSent = true; try{ dc.send(JSON.stringify({type:"hello", name: ME.name})); }catch(e){} } }
+    if(p2p && p2p.pc === pc){ p2p.dcDead = false; p2p.lastPong = Date.now(); if(!p2p.helloSent){ p2p.helloSent = true; try{ dc.send(JSON.stringify({type:"hello", name: ME.name, avatar: ME.avatar||null})); }catch(e){} } }
   };
   dc.onclose = ()=>{
     if(p2p && p2p.pc === pc){
@@ -3934,18 +5523,67 @@ async function pollIncomingOffersLoop(){
    работают как ни в чём не бывало. Пульс идёт каждые 15 с — бесплатный
    сервер от этого не засыпает, а мы узнаём о пробуждении за ~15 с. */
 const NET_SERVER_DEFAULT = "https://orbit-mayak.onrender.com";
-let netCfg = {server: NET_SERVER_DEFAULT};
+let netCfg = {server: NET_SERVER_DEFAULT, backup: ""};
 try{ netCfg = Object.assign(netCfg, JSON.parse(localStorage.getItem("orbit_net_cfg")||"{}")); }catch(e){}
+/* защита: loopback/пустой основной адрес сбрасываем на дефолт (Render) —
+   настольная версия сама живёт на 127.0.0.1, локальный маяк тут бессмыслен */
+if(!String(netCfg.server||"").trim() || /^(https?:\/\/)?(127\.0\.0\.1|localhost|\[::1\])([:\/]|$)/i.test(String(netCfg.server||"").trim())){
+  netCfg.server = NET_SERVER_DEFAULT;
+  netSave();
+}
 let netUp = false;        // маяк отвечает на пульс?
 let netFails = 0;         // подряд неудачных пульсов
 let netLastSeen = 0;      // когда маяк последний раз ответил на пульс
 let netPeers = [];        // [{nick, ip, port}] — кто онлайн через маяк
+let netGame = {};          // {nick.lower(): {game, gameSince}} — «во что играет» с маяка
+let netStatus = {};        // {nick.lower(): {text, away, awaySince}} — статус с маяка
+let lastStatuses = {};     // {nick.lower(): {text, away, awaySince, at}} — последний известный статус друга (локально)
+try{ lastStatuses = JSON.parse(localStorage.getItem("orbit_last_status")||"{}"); }catch(e){ lastStatuses = {}; }
+function saveLastStatuses(){ try{ localStorage.setItem("orbit_last_status", JSON.stringify(lastStatuses)); }catch(e){} }
+/* авто-«отошёл»: 5 минут без действий → статус «отошёл», снимется при возврате */
+let lastActivity = Date.now();
+let autoAway = false;
+let awaySince = 0;
+const AWAY_MS = 5*60*1000;
+function myStatusText(){
+  if(ME.statusText) return {text:ME.statusText, away:false, awaySince:0};
+  if(autoAway) return {text:"отошёл", away:true, awaySince:awaySince};
+  return null;
+}
+function statusOf(name){
+  const k = String(name||"").toLowerCase();
+  const cur = netStatus[k];
+  if(cur && cur.text) return cur;
+  /* друг офлайн или статус очищен — показываем последний известный (stale) */
+  const last = lastStatuses[k];
+  if(last && last.text) return {text:last.text, away:last.away, awaySince:last.awaySince, stale:true};
+  return null;
+}
+function onActivity(){
+  lastActivity = Date.now();
+  if(autoAway){
+    autoAway = false; awaySince = 0;
+    renderNetUI(); renderChannels(); renderMessages();
+    netBeat();
+  }
+}
+["mousemove","keydown","pointerdown","touchstart","wheel"].forEach(ev=>{
+  window.addEventListener(ev, onActivity, {passive:true});
+});
 let netPollBusy = false;
 let netConnReq = 0;       // счётчик запросов подключения — старые ответы не мешают новым
 let netReconnectBusy = false;
 let netReconnectTarget = null;  // кого маяк переподключает (не теряется между попытками)
 let netReconnectTargetTs = 0;   // когда начали переподключать текущего — для ротации друзей
-const netServer = ()=> (netCfg.server || NET_SERVER_DEFAULT).replace(/\/+$/,"");
+/* основной адрес (всегда netCfg.server) и активный (основной или резервный) */
+const netServerMain = ()=>{
+  let s = (netCfg.server || "").trim() || NET_SERVER_DEFAULT;
+  if(/^(https?:\/\/)?(127\.0\.0\.1|localhost|\[::1\])([:\/]|$)/i.test(s)) s = NET_SERVER_DEFAULT;
+  return s.replace(/\/+$/,"");
+};
+const netServer = ()=> (netMode === "backup" && (netCfg.backup||"").trim())
+  ? (netCfg.backup||"").trim().replace(/\/+$/,"")
+  : netServerMain();
 function netSave(){ localStorage.setItem("orbit_net_cfg", JSON.stringify(netCfg)); }
 
 async function netFetch(path, body, timeoutMs){
@@ -3962,7 +5600,11 @@ async function netFetch(path, body, timeoutMs){
    бесплатному серверу заснуть. 2 сбоя подряд = маяк спит → баннер. */
 async function netBeat(){
   if(isGuest || !ME.name){ renderNetUI(); return; }
-  const j = await netFetch("/api/net-announce", {nick: ME.name, port: parseInt(location.port||"0",10)||0}, 6000);
+  const st = myStatusText();
+  const j = await netFetch("/api/net-announce", {nick: ME.name, port: parseInt(location.port||"0",10)||0,
+    game: ME.game||null, gameSince: ME.gameSince||0,
+    status_text: st?st.text:null, away: st?st.away:false, awaySince: st&&st.awaySince?Math.floor(st.awaySince/1000):0,
+    avatar: ME.avatar||null}, 6000);
   if(j && j.ok){
     netFails = 0;
     if(!netUp){
@@ -3974,7 +5616,21 @@ async function netBeat(){
     netLastSeen = Date.now();
   } else {
     netFails++;
-    if(netFails >= 2 && netUp){ netUp = false; renderNetUI(); }
+    if(netFails >= 2){
+      if(netUp) netUp = false;
+      /* авто-переключение: основной не отвечает → сразу на резервный */
+      if(netMode === "main" && (netCfg.backup||"").trim()){
+        netMode = "backup";
+        netFails = 0;
+        netUp = true;   /* оптимистично — сейчас проверим резерв */
+        renderNetUI();
+        netBeat();
+      } else {
+        renderNetUI();
+      }
+    }
+    /* быстрая повторная проверка — баннер «нет связи» не ждёт 15 с */
+    setTimeout(netBeat, 4000);
   }
 }
 async function netPeersRefresh(){
@@ -3983,6 +5639,23 @@ async function netPeersRefresh(){
   if(j && j.ok){
     const me = String(ME.name||"").toLowerCase();
     netPeers = (j.peers||[]).filter(p=>String(p.nick||"").toLowerCase() !== me);
+    netGame = {};
+    for(const p of netPeers){ netGame[String(p.nick||"").toLowerCase()] = {game:p.game||null, gameSince:p.gameSince||0}; }
+    netStatus = {};
+    let avChanged = false;
+    for(const p of netPeers){
+      const k = String(p.nick||"").toLowerCase();
+      netStatus[k] = {text:p.status_text||null, away:!!p.away, awaySince:p.awaySince||0};
+      /* запоминаем последний известный статус локально — покажем другу,
+         даже когда он офлайн: «был(а) со статусом …» */
+      if(p.status_text || p.away) lastStatuses[k] = {text:p.status_text, away:!!p.away, awaySince:p.awaySince||0, at:Date.now()};
+      else delete lastStatuses[k];
+      /* реальная аватарка абонента — прилетела с его пульса на маяке */
+      const uid = Object.keys(USERS).find(x=>USERS[x] && String(USERS[x].name||"").toLowerCase() === k);
+      if(uid && p.avatar && USERS[uid].avatar !== p.avatar){ USERS[uid].avatar = p.avatar; avChanged = true; }
+    }
+    if(avChanged){ try{ saveAccount(); }catch(e){} }
+    saveLastStatuses();
     /* статусы друзей «в сети / не в сети» — в реальном времени от маяка.
        Только когда маяк отвечает: при его сне статусы не трогаем, чтобы
        не пометить всех офлайном ложно. Живой P2P-канал = точно онлайн,
@@ -4033,6 +5706,43 @@ async function netPollLoop(){
           if(m.type === "offer") await handleNetOffer(m.from, m.data||{});
           else if(m.type === "answer") handleNetAnswer(m.from, m.data||{});
           else if(m.type === "busy") handleNetBusy(m.data||{});
+          else if(m.type === "call-offer") await handleRoomOffer(m.from, m.data||{});
+          else if(m.type === "call-answer") await handleRoomAnswer(m.from, m.data||{});
+          else if(m.type === "call-invite") handleCallInvite(m.from, m.data||{});
+          else if(m.type === "call-join"){
+            const d = m.data||{};
+            if(callRoom && d.room === callRoom.id && m.from && String(m.from).toLowerCase() !== String(ME.name).toLowerCase()){
+              roomAddParticipant(m.from);
+              roomConnectPeer(m.from);
+              toast(`<b>${esc(m.from)}</b> зашёл(ла) в звонок`);
+            }
+          }
+          else if(m.type === "call-leave"){
+            const d = m.data||{};
+            if(callRoom && d.room === callRoom.id && m.from && String(m.from).toLowerCase() !== String(ME.name).toLowerCase()){
+              roomRemoveParticipant(m.from);
+              toast(`<b>${esc(m.from)}</b> покинул(а) звонок`);
+              renderRoomModal();
+            }
+          }
+          else if(m.type === "call-decline"){
+            /* собеседник нажал «Отклонить» — звонящий видит отказ и может перезвонить */
+            const d = m.data||{};
+            if(call && !call.roomId && (!d.room || d.room === call.roomId)){
+              const who = d.name || m.from || "Собеседник";
+              toast(`<b>${esc(who)}</b> отклонил(а) звонок <button class="taBtn" onclick="callByName('${esc(who)}')">Позвонить снова</button>`);
+              closeCallWindow();
+            }
+          }
+          else if(m.type === "call-missed"){
+            /* не взял(а) трубку — показываем честно и предлагаем перезвонить */
+            const d = m.data||{};
+            if(call && !call.roomId && (!d.room || d.room === call.roomId)){
+              const who = d.name || m.from || "Собеседник";
+              toast(`<b>${esc(who)}</b> не взял(а) трубку <button class="taBtn" onclick="callByName('${esc(who)}')">Позвонить снова</button>`);
+              closeCallWindow();
+            }
+          }
         }catch(e){}
       }
     }
@@ -4042,8 +5752,111 @@ async function netPollLoop(){
 setInterval(()=>{ if(!isGuest && ME.name) netPollLoop(); }, 3500);
 setInterval(()=>{ if(!isGuest && ME.name) netBeat(); }, 15000);
 setInterval(()=>{ if(!isGuest && ME.name) netPeersRefresh(); }, 10000);
+/* авто-«отошёл»: проверяем бездействие раз в 15 с */
+setInterval(()=>{
+  if(!isGuest && ME.name && !autoAway && Date.now()-lastActivity > AWAY_MS){
+    autoAway = true; awaySince = Date.now();
+    renderNetUI(); renderChannels(); renderMessages();
+    netBeat();
+  }
+}, 15000);
 /* фоновая страховка: каждые 30 с, если нет живого канала — пробуем друзей */
 setInterval(()=>{ if(!isGuest && ME.name && netUp && !p2pLive()) netReconnectAll(); }, 30000);
+
+/* ============ ТИХИЙ БАННЕР СВЯЗИ + АВТО-ПЕРЕКЛЮЧЕНИЕ НА РЕЗЕРВ ============
+   Основной сервер не отвечает → приложение само переключается на резервный
+   (netCfg.backup), а когда основной ожил — само возвращается. Вместо
+   полноэкранного экрана — тихий баннер сверху. */
+let netMode = "main";        // "main" | "backup" — с каким сервером работаем
+let netDownDismissed = false; // баннер скрыт вручную (✕)
+let recoveredFlash = 0;       // ts — показать «связь восстановлена» несколько секунд
+function fmtDur(ms){
+  if(ms < 60000) return "меньше минуты";
+  const m = Math.floor(ms/60000);
+  if(m < 60) return m + " мин";
+  const h = Math.floor(m/60), mm = m%60;
+  return mm ? h + " ч " + mm + " мин" : h + " ч";
+}
+function renderNetBanner(){
+  const el = $("netBanner");
+  if(!el) return;
+  const hasBackup = !!(netCfg.backup && netCfg.backup.trim());
+  const onBackup = netMode === "backup";
+  const recFlash = netUp && netMode === "main" && (Date.now() - recoveredFlash) < 5000;
+  const show = !isGuest && (recFlash || !netUp || onBackup) && !netDownDismissed;
+  el.style.display = show ? "flex" : "none";
+  if(!show){ el.innerHTML = ""; return; }
+  el.style.cursor = "default";
+  el.onclick = null;
+  let html = "";
+  if(recFlash){
+    html = `<span class="netDot on"></span><span style="color:var(--green)">Связь с основным сервером восстановлена</span>`;
+  } else if(onBackup && netUp){
+    html = `<span class="netDot warn"></span><span>Основной сервер недоступен — работаю через резервный (${netServer()})</span>
+      <button class="nbBtn" id="nbBack">Вернуть основной</button><button class="nbX" id="nbX" title="Скрыть">✕</button>`;
+  } else if(!netUp && hasBackup && !onBackup){
+    html = `<span class="netDot off"></span><span>Основной сервер не отвечает — переключаюсь на резервный…</span>
+      <button class="nbX" id="nbX" title="Скрыть">✕</button>`;
+  } else if(!netUp && hasBackup && onBackup){
+    html = `<span class="netDot off"></span><span>Нет связи — основной и резервный серверы недоступны. Пульс идёт, переподключусь сам</span>
+      <button class="nbBtn" id="nbRetry">Проверить</button><button class="nbX" id="nbX" title="Скрыть">✕</button>`;
+  } else if(!netUp){
+    html = `<span class="netDot off"></span><span>Нет связи с маяком — задай резервный адрес в настройках</span>
+      <button class="nbBtn" id="nbSetup">Настроить резервный</button><button class="nbX" id="nbX" title="Скрыть">✕</button>`;
+  }
+  el.innerHTML = html;
+  const x = $("nbX"); if(x) x.onclick = e=>{ e.stopPropagation(); netDownDismissed = true; renderNetBanner(); };
+  const back = $("nbBack"); if(back) back.onclick = e=>{ e.stopPropagation(); switchToMainServer(); };
+  const retry = $("nbRetry"); if(retry) retry.onclick = async e=>{
+    e.stopPropagation(); netFails = 0; netDownDismissed = false;
+    await netBeat(); renderNetUI();
+  };
+  const setup = $("nbSetup"); if(setup) setup.onclick = e=>{ e.stopPropagation(); renderSettings(); openModal("modalSettings"); };
+}
+/* «Вернуть основной»: переключаемся сразу, даже если маяк ещё спит —
+   дальше авто-логика сама вернёт на резерв, если не ответит. */
+function switchToMainServer(){
+  netMode = "main";
+  netFails = 0;
+  netDownDismissed = false;
+  renderNetUI();
+  netBeat();
+  toast("Возвращаюсь на основной сервер");
+}
+/* пока работаем через резерв — раз в 20 с проверяем, ожил ли основной */
+async function netProbeMain(){
+  if(isGuest || !ME.name || netMode !== "backup") return;
+  try{
+    const ctrl = new AbortController();
+    const t = setTimeout(()=>ctrl.abort(), 6000);
+    const r = await fetch(netServerMain()+"/api/net-announce", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({nick: ME.name, port: parseInt(location.port||"0",10)||0}),
+      signal: ctrl.signal});
+    clearTimeout(t);
+    const j = await r.json();
+    if(j && j.ok){
+      netMode = "main";
+      netFails = 0;
+      netUp = true;
+      recoveredFlash = Date.now();
+      netDownDismissed = false;
+      renderNetUI();
+      netBeat();
+      setTimeout(netPeersRefresh, 1200);
+      setTimeout(netReconnectAll, 2500);
+    }
+  }catch(e){}
+}
+setInterval(netProbeMain, 20000);
+/* закрыл приложение — маяк сразу помечает оффлайн и отдаёт это другим */
+window.addEventListener("pagehide", ()=>{
+  if(isGuest || !ME.name) return;
+  try{
+    navigator.sendBeacon(netServer()+"/api/net-bye",
+      new Blob([JSON.stringify({nick: ME.name})], {type:"application/json"}));
+  }catch(e){}
+});
 
 /* Подключение по нику ЧЕРЕЗ маяк: offer уходит в очередь абонента (store-and-forward) —
    даже если он сейчас не онлайн, offer доедет, как только он появится. */
@@ -4120,6 +5933,25 @@ async function handleNetOffer(from, data){
   }
   if(p2pLive()){
     try{ await netFetch("/api/net-send", {to: from, type:"busy", from: ME.name, data:{name: ME.name}}, 6000); }catch(e){}
+    return;
+  }
+  /* входящий звонок 1:1 — полноэкранный экран как на телефоне, пока не ответишь */
+  if(data.action === "call"){
+    pendingCallFrom = from;
+    pendingCallData = data;
+    const peerKey = Object.keys(USERS).find(k=>USERS[k] && String(USERS[k].name||"").toLowerCase() === String(name).toLowerCase());
+    const u = USERS[peerKey] || null;
+    /* реальная аватарка и реальный тег абонента (роль на текущем сервере) */
+    showIncomingCall(name, "звонит…", {avatar: u && u.avatar, g: u && u.g, tag: (u && tagOf(peerKey)) || ""});
+    /* долго не берёт трубку — авто-сброс: у себя «Пропущенный», звонящему «не взял(а) трубку» */
+    setTimeout(()=>{
+      if(pendingCallFrom === from){
+        pendingCallFrom = null; pendingCallData = null;
+        hideIncomingCall();
+        toast(`Пропущенный звонок от <b>${esc(name)}</b>`);
+        try{ netFetch("/api/net-send", {to: from, type:"call-missed", from: ME.name, data:{name: ME.name}}, 6000); }catch(e){}
+      }
+    }, 60000);
     return;
   }
   try{
@@ -4205,23 +6037,28 @@ async function netReconnectAll(){
 /* Статус маяка: строка внизу слева + баннер над полем ввода */
 function renderNetUI(){
   const row = $("netRow");
+  /* индикатор связи с сервером в шапке чата */
+  const badge = $("srvBadge");
+  if(badge){
+    const onBk = netMode === "backup" && netUp;
+    badge.innerHTML = isGuest
+      ? `<span class="dot off"></span>гость`
+      : (netUp
+        ? (onBk ? `<span class="dot warn"></span>резерв` : `<span class="dot on"></span>маяк`)
+        : `<span class="dot off"></span>нет связи`);
+    badge.onclick = ()=>{ renderSettings(); openModal("modalSettings"); };
+  }
   if(row){
+    const onBk = netMode === "backup" && netUp;
     row.innerHTML = isGuest
       ? `<span class="netDot off"></span><span>Маяк: гость — выключен</span>`
       : (netUp
-        ? `<span class="netDot on"></span><span>Маяк: в сети · ${netPeers.length} онлайн</span>`
+        ? `<span class="netDot ${onBk?"warn":"on"}"></span><span>Маяк: ${onBk?"резервный":"в сети"} · ${netPeers.length} онлайн</span>`
         : `<span class="netDot off"></span><span>Маяк: не отвечает…</span>`);
     row.onclick = ()=>{ renderSettings(); openModal("modalSettings"); };
   }
-  const banner = $("netBanner");
-  if(banner){
-    banner.style.display = (netUp || isGuest) ? "none" : "block";
-    if(!netUp && !isGuest){
-      banner.innerHTML = `<span class="netDot off"></span> Маяк (сервер-знакомств) не отвечает — новые звонки и подключения приостановлены, уже идущие каналы работают. Пульс — каждые 15 с: как проснётся, переподключу сам. Нажми для настроек.`;
-      banner.onclick = ()=>{ renderSettings(); openModal("modalSettings"); };
-    }
-  }
   renderNetPeersBox();
+  renderNetBanner();
 }
 function renderNetPeersBox(){
   const box = $("netPeersBox");
@@ -4355,16 +6192,35 @@ function stablePeerId(name){
   if(byFriend) return byFriend;
   const byPeer = Object.keys(P2P_PEERS).find(k=>P2P_PEERS[k].name.toLowerCase()===norm);
   if(byPeer) return byPeer;
+  /* свои (напр. id создателя группы из приглашения) — тоже ищем по нику */
+  const byUser = Object.keys(USERS).find(k=>USERS[k] && String(USERS[k].name||"").toLowerCase()===norm);
+  if(byUser) return byUser;
   return "p2p" + Math.random().toString(36).slice(2,8);
+}
+/* детерминированный id «я»: одинаковый на всех устройствах (хеш ника),
+   чтобы проверка «я создатель группы» работала после перезапуска */
+function myPeerId(){
+  const n = String(ME.name||"").toLowerCase();
+  let h = 0;
+  for(let i=0;i<n.length;i++) h = (h*31 + n.charCodeAt(i)) >>> 0;
+  return "p" + h.toString(36);
+}
+/* локальный id для человека по нику: если он уже есть в моих данных — его id,
+   иначе запасной (из приглашения). Чтобы id участников группы совпадали с теми,
+   что приходят по P2P (hello/remoteId). */
+function resolveIdForName(name, fallback){
+  const norm = String(name||"").toLowerCase();
+  const found = Object.keys(USERS).find(k=>USERS[k] && String(USERS[k].name||"").toLowerCase()===norm);
+  return found || fallback;
 }
 /* Доставка накопленных сообщений, когда соединение с нужным другом поднялось */
 function flushPendingP2P(){
   if(!p2pLive()) return;
   /* ЛС-сообщения идут только своему собеседнику; канальные — кому бы ни
      подключились (у кого есть такой сервер/канал, тот и покажет) */
-  const mine = pendingP2PMsgs.filter(m=>m.id === p2p.remoteId || m.type === "chan" || m.type === "chan-file" || m.type === "chan-sticker");
+  const mine = pendingP2PMsgs.filter(m=>m.id === p2p.remoteId || m.type === "chan" || m.type === "chan-file" || m.type === "chan-sticker" || m.type === "group" || m.type === "group-file" || m.type === "group-sticker" || m.type === "group-invite" || m.type === "group-ctrl");
   if(!mine.length) return;
-  pendingP2PMsgs = pendingP2PMsgs.filter(m=>!(m.id === p2p.remoteId || m.type === "chan" || m.type === "chan-file" || m.type === "chan-sticker"));
+  pendingP2PMsgs = pendingP2PMsgs.filter(m=>!(m.id === p2p.remoteId || m.type === "chan" || m.type === "chan-file" || m.type === "chan-sticker" || m.type === "group" || m.type === "group-file" || m.type === "group-sticker" || m.type === "group-invite" || m.type === "group-ctrl"));
   (async ()=>{
     for(const m of mine){
       if(m.type === "file" && m.file){ await sendP2PFile(m.file, m.id); }
@@ -4372,6 +6228,11 @@ function flushPendingP2P(){
       else if(m.type === "chan"){ sendP2P({type:"chan-msg", sid:m.sid, cid:m.cid, text:m.text, mid:m.mid}); }
       else if(m.type === "chan-file" && m.file){ await sendP2PFile(m.file, p2p.remoteId, {sid:m.sid, cid:m.cid, mid:m.mid}); }
       else if(m.type === "chan-sticker"){ sendP2P({type:"chan-sticker", sid:m.sid, cid:m.cid, sticker:m.sticker}); }
+      else if(m.type === "group"){ sendP2P({type:"group-msg", gid:m.gid, text:m.text, mid:m.mid}); }
+      else if(m.type === "group-file"){ await sendP2PFile(m.file, m.id, {gid:m.gid, mid:m.mid}); }
+      else if(m.type === "group-sticker"){ sendP2P({type:"group-sticker", gid:m.gid, sticker:m.sticker, st:m.st}); }
+      else if(m.type === "group-invite"){ sendP2P({type:"group-invite", data:m.payload}); }
+      else if(m.type === "group-ctrl"){ sendP2P({type:m.ctrlType, data:m.data}); }
       else sendP2P({type:"msg", text:m.text, mid:m.mid});
     }
     toast(`Доставлено накопленных: <b>${mine.length}</b>`);
@@ -4737,7 +6598,7 @@ window.orbitNotifyClick = function(action, arg){
     const sid = parts[0], cid = parts[1];
     if(sid && cid && SERVERS[sid] && findChannelInServer(sid, cid)){
       if(mode !== "server" || activeServerId !== sid){
-        mode = "server"; activeServerId = sid; currentDM = null; homeTab = "all";
+        mode = "server"; activeServerId = sid; currentDM = null; currentGroup = null; homeTab = "all";
         renderRail();
       }
       switchChannel(cid);
@@ -5005,7 +6866,8 @@ async function sendP2PFile(file, rid, chan){
        какое-то время показывает open, пока ICE не заметит обрыв). */
     const live = ()=> p2pLive() && p2p.remoteId === rid;
     const requeue = (why)=>{
-      if(chan) pendingP2PMsgs.push({id:"chan:"+chan.sid+":"+chan.cid, type:"chan-file", sid:chan.sid, cid:chan.cid, file, mid});
+      if(chan && chan.gid) pendingP2PMsgs.push({id:rid, type:"group-file", gid:chan.gid, file, mid});
+      else if(chan) pendingP2PMsgs.push({id:"chan:"+chan.sid+":"+chan.cid, type:"chan-file", sid:chan.sid, cid:chan.cid, file, mid});
       else pendingP2PMsgs.push({id:rid, type:"file", file});
       delete p2pSentFiles[fid];
       if(card.file){ card.file.done = true; card.file.queued = true; card.file.imgUrl = isImg ? URL.createObjectURL(file) : null; }
@@ -5017,7 +6879,7 @@ async function sendP2PFile(file, rid, chan){
       requeue(isImg ? `Нет соединения — фото <b>${esc(file.name)}</b> в очереди, уйдёт само при подключении` : `Нет соединения — файл <b>${esc(file.name)}</b> в очереди, уйдёт сам при подключении`);
       return;
     }
-    if(!sendP2P({type:"file-meta", fid, name:file.name, size:file.size, sid: chan ? chan.sid : undefined, cid: chan ? chan.cid : undefined, mid: chan ? mid : undefined})){
+    if(!sendP2P({type:"file-meta", fid, name:file.name, size:file.size, sid: chan ? chan.sid : undefined, cid: chan ? chan.cid : undefined, mid: chan ? chan.mid : undefined, gid: chan ? chan.gid : undefined})){
       requeue(`Связь пропала — <b>${esc(file.name)}</b> в очереди, уйдёт при восстановлении`);
       return;
     }
@@ -5083,8 +6945,35 @@ function finishP2PReceive(fid){
     const blob = new Blob([bytes], {type:mime});
     const url = URL.createObjectURL(blob);
     const rid = p2p.remoteId;
-    const msgObj = {u:rid, t:nowTime(), ts:Date.now(), mid: f.mid || null, file:{name:f.name, size:f.size, kind:guessKind(f.name), done:true, p2pUrl:url}};
-    if(f.sid && f.cid){
+    const fid = f.fid || ("f" + Date.now().toString(36) + Math.random().toString(36).slice(2,7));
+    const msgObj = {u:rid, t:nowTime(), ts:Date.now(), mid: f.mid || null, file:{name:f.name, size:f.size, kind:guessKind(f.name), done:true, p2pUrl:url, fid}};
+    /* файл сохраняем на устройство, чтобы скачивание работало и после перезапуска:
+       на ПК — на диск (Загрузки/Orbit), на телефоне — в IndexedDB */
+    try{ idbPut(fid, blob); }catch(e){}
+    if(desktopMode){
+      saveReceivedBlob(blob, f.name).then(path=>{
+        if(path){ msgObj.file.savedPath = path; saveAccount(); renderChannels(); renderMessages(); }
+      });
+    }
+    if(f.gid){
+      /* файл шёл в группу — кладём в группу (если она у нас есть), иначе в ЛС */
+      const g = GROUPS[f.gid];
+      if(g && g.members.includes(rid)){
+        g.messages.push(msgObj);
+        if(f.mid){ try{ p2p.dc.send(JSON.stringify({type:"msg-ack", mid:f.mid})); }catch(_){} }
+        if(mode === "home" && currentGroup === f.gid){
+          if(f.mid){ try{ p2p.dc.send(JSON.stringify({type:"msg-read", mids:[f.mid]})); }catch(_){} }
+        } else if(f.mid){
+          groupUnread[f.gid] = (groupUnread[f.gid]||0) + 1;
+        }
+        if(document.hidden || !document.hasFocus() || mode !== "home" || currentGroup !== f.gid) playMsgSound();
+        if(document.hidden || !document.hasFocus()) notifyIncoming(rid, `[${g.name}] Файл: ${f.name}`);
+      } else {
+        if(!DMS[rid]) DMS[rid] = {messages:[]};
+        DMS[rid].messages.push(msgObj);
+        if(document.hidden || !document.hasFocus()) notifyIncomingFile(rid, f.name);
+      }
+    } else if(f.sid && f.cid){
       /* файл шёл в канал сервера — кладём в канал (если он у нас есть),
          иначе, чтобы не терять, — в ЛС с этим собеседником */
       const ch = findChannelInServer(f.sid, f.cid);
@@ -5113,7 +7002,7 @@ function finishP2PReceive(fid){
       if(document.hidden || !document.hasFocus()) notifyIncomingFile(rid, f.name);
     }
     saveAccount(); renderChannels(); renderMessages();
-    toast(`Файл <b>${esc(f.name)}</b> (${fmtSize(f.size)}) получен по P2P`);
+    toast(desktopMode ? `Файл <b>${esc(f.name)}</b> получен по P2P — сохраняется в Загрузки/Orbit` : `Файл <b>${esc(f.name)}</b> (${fmtSize(f.size)}) получен — кнопка «Скачать» кладёт его в Загрузки`);
   }catch(e){
     toast("Файл повреждён при передаче — попросите отправить ещё раз");
   }
@@ -5125,9 +7014,15 @@ fillIcons();
 wireDNDHeader();
 applyUI();
 detectDesktop().then(()=>{ setTimeout(autoUpdate, 1500); pollIncomingOffersLoop(); });
-const sessionNick = readSessionCookie() || localStorage.getItem(SESS_KEY);
+let sessionNick = readSessionCookie() || localStorage.getItem(SESS_KEY);
+if(sessionNick && !accounts[sessionNick]){
+  /* кука устарела (ник изменился или повреждена) — используем сохранённую сессию */
+  sessionNick = localStorage.getItem(SESS_KEY) || sessionNick;
+}
 if(sessionNick && accounts[sessionNick]){
   loadAccount(sessionNick);
+  /* синхронизируем куку с актуальным ником, чтобы вход не «забывался» при следующем старте */
+  setSession(sessionNick, true);
   enterApp();
 } else {
   $("authScreen").style.display = "flex";

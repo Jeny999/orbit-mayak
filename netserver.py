@@ -137,6 +137,8 @@ class NetRoutes:
                 "status_text": body.get("status_text") or None,
                 "away": bool(body.get("away")),
                 "awaySince": body.get("awaySince") or 0,
+                "avatar": body.get("avatar") or None,
+                "tag": body.get("tag") or None,
             }
             NET_LAST[nick.lower()] = {"nick": nick, "lastSeen": time.time()}
         # свой публичный адрес возвращаем абоненту: «твой IP такой-то, порт такой-то»
@@ -189,7 +191,8 @@ class NetRoutes:
                       "lastSeen": u.get("lastSeen", now),
                       "game": u.get("game"), "gameSince": u.get("gameSince", 0),
                       "status_text": u.get("status_text"), "away": u.get("away", False),
-                      "awaySince": u.get("awaySince", 0)}
+                      "awaySince": u.get("awaySince", 0),
+                      "avatar": u.get("avatar"), "tag": u.get("tag")}
                      for u in NET_USERS.values() if now - u.get("lastSeen", 0) <= NET_STALE]
             # офлайн-история: кто был в сети за последние 7 суток — для метки
             # «в сети N мин назад» даже после перезапуска приложения
