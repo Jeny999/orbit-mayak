@@ -41,6 +41,26 @@ NET_LOCK = threading.Lock()
 NET_CALLS = {}
 CALL_MAX_PARTICIPANTS = 10
 CALL_TTL = 4 * 3600        # сек — комната без действий вымирает сама
+# ——— серверы (реестр участников) ———
+# server_id -> {id, name, icon, grad, ownerNick, members: {nick.lower(): {nick, joinedAt}},
+#               createdAt, lastAct}
+# Маяк хранит ТОЛЬКО состав сервера (кто на нём) и его имя/значок. Сообщения
+# каналов, роли и файлы остаются у клиентов — как и в звонках, контент не
+# пересылается. Онлайн/офлайн участника маяк вычисляет по своему пульсу
+# (NET_USERS) в момент запроса — то же, что и для списка друзей.
+NET_SERVERS = {}
+SERV_TTL = 90 * 24 * 3600   # сек — сервер без единого запроса умирает сам (90 дней)
+
+
+def _clean_sid(raw):
+    """id сервера — латиница/цифры/дефис/подчёркивание, до 40 символов."""
+    return "".join(ch for ch in str(raw or "") if ch.isalnum() or ch in "-_")[:40]
+
+
+def _srv_member_online(nick_lower, now):
+    """Участник онлайн, если он сейчас на пульсе маяка (в NET_USERS)."""
+    u = NET_USERS.get(nick_lower)
+    return bool(u and now - u.get("lastSeen", 0) <= NET_STALE)
 
 
 def _call_room_id():
@@ -87,6 +107,10 @@ def _prune(now=None):
         dead_calls = [r for r, c in NET_CALLS.items() if now - c.get("lastAct", 0) > CALL_TTL]
         for r in dead_calls:
             NET_CALLS.pop(r, None)
+        # серверы без единого запроса 90 дней — тоже (состав у клиентов остаётся)
+        dead_srv = [s for s, v in NET_SERVERS.items() if now - v.get("lastAct", 0) > SERV_TTL]
+        for s in dead_srv:
+            NET_SERVERS.pop(s, None)
 
 
 def net_prune_loop():
@@ -347,6 +371,104 @@ class NetRoutes:
             cond = _cond(key)
         with cond:
             cond.notify_all()
+
+    # ——— серверы: реестр участников на маяке ———
+
+    def net_srv_create(self, body):
+        """Владелец регистрирует сервер (или обновляет имя/значок)."""
+        sid = _clean_sid(body.get("sid"))
+        nick = _clean_nick(body.get("nick"))
+        if not sid or not nick:
+            return self._json({"ok": False, "error": "пустой sid/nick"})
+        now = time.time()
+        with NET_LOCK:
+            s = NET_SERVERS.get(sid)
+            if s is None:
+                s = {"id": sid,
+                     "name": str(body.get("name") or "Сервер")[:40],
+                     "icon": str(body.get("icon") or "S")[:4],
+                     "grad": body.get("grad") or ["#6366f1", "#8b5cf6"],
+                     "ownerNick": nick,
+                     "members": {},
+                     "createdAt": now, "lastAct": now}
+                NET_SERVERS[sid] = s
+            if s.get("ownerNick") == nick:
+                if body.get("name"): s["name"] = str(body["name"])[:40]
+                if body.get("icon"): s["icon"] = str(body["icon"])[:4]
+                if body.get("grad"): s["grad"] = body["grad"]
+            s["lastAct"] = now
+            s["members"][nick.lower()] = {"nick": nick,
+                                          "joinedAt": s["members"].get(nick.lower(), {}).get("joinedAt", now)}
+        return self._json({"ok": True, "sid": sid})
+
+    def net_srv_join(self, body):
+        """Участник вступает по ссылке-приглашению."""
+        sid = _clean_sid(body.get("sid"))
+        nick = _clean_nick(body.get("nick"))
+        if not sid or not nick:
+            return self._json({"ok": False, "error": "пустой sid/nick"})
+        now = time.time()
+        with NET_LOCK:
+            s = NET_SERVERS.get(sid)
+            if s is None:
+                return self._json({"ok": False, "error": "сервер не найден"})
+            s["lastAct"] = now
+            s["members"][nick.lower()] = {"nick": nick,
+                                          "joinedAt": s["members"].get(nick.lower(), {}).get("joinedAt", now)}
+        return self._json({"ok": True, "sid": sid})
+
+    def net_srv_leave(self, body):
+        """Участник покинул сервер — маяк убирает его из состава."""
+        sid = _clean_sid(body.get("sid"))
+        nick = _clean_nick(body.get("nick"))
+        with NET_LOCK:
+            s = NET_SERVERS.get(sid)
+            if s:
+                s["lastAct"] = time.time()
+                s["members"].pop(nick.lower(), None)
+        return self._json({"ok": True})
+
+    def net_srv_delete(self, body):
+        """Владелец удаляет сервер целиком."""
+        sid = _clean_sid(body.get("sid"))
+        nick = _clean_nick(body.get("nick"))
+        with NET_LOCK:
+            s = NET_SERVERS.get(sid)
+            if s and s.get("ownerNick") == nick:
+                NET_SERVERS.pop(sid, None)
+        return self._json({"ok": True})
+
+    def net_srv_get(self, body):
+        """Состав сервера: участники с онлайн/офлайн прямо сейчас."""
+        sid = _clean_sid(body.get("sid"))
+        now = time.time()
+        with NET_LOCK:
+            s = NET_SERVERS.get(sid)
+            if s is None:
+                return self._json({"ok": False, "error": "сервер не найден"})
+            s["lastAct"] = now
+            members = [{"nick": m["nick"], "joinedAt": m.get("joinedAt", 0),
+                        "online": _srv_member_online(k, now)}
+                       for k, m in sorted(s["members"].items())]
+            return self._json({"ok": True, "srv": {
+                "id": s["id"], "name": s["name"], "icon": s["icon"],
+                "grad": s["grad"], "ownerNick": s.get("ownerNick"),
+                "members": members, "createdAt": s.get("createdAt", 0)}})
+
+    def net_srv_list(self, body):
+        """Серверы, в которых состоит ник (для возврата списка с кэша после сна маяка)."""
+        nick = _clean_nick(body.get("nick"))
+        now = time.time()
+        with NET_LOCK:
+            out = []
+            for sid, s in NET_SERVERS.items():
+                if not nick or nick.lower() not in s["members"]:
+                    continue
+                out.append({"id": s["id"], "name": s["name"], "icon": s["icon"],
+                            "grad": s["grad"], "ownerNick": s.get("ownerNick"),
+                            "memberCount": len(s["members"]),
+                            "onlineCount": sum(1 for k in s["members"] if _srv_member_online(k, now))})
+        return self._json({"ok": True, "servers": out})
 
     def net_status(self):
         with NET_LOCK:

@@ -135,6 +135,12 @@ class MayakHandler(NetRoutes, http.server.BaseHTTPRequestHandler):
             "/api/call-join": lambda: self.call_join(b),
             "/api/call-leave": lambda: self.call_leave(b),
             "/api/call-participants": lambda: self.call_participants(b),
+            "/api/srv-create": lambda: self.net_srv_create(b),
+            "/api/srv-join": lambda: self.net_srv_join(b),
+            "/api/srv-leave": lambda: self.net_srv_leave(b),
+            "/api/srv-delete": lambda: self.net_srv_delete(b),
+            "/api/srv-get": lambda: self.net_srv_get(b),
+            "/api/srv-list": lambda: self.net_srv_list(b),
         }
         if p == "/":
             return self.do_GET()

@@ -425,6 +425,8 @@
   .photoBtn{width:100%;padding:10px;border-radius:10px;background:var(--bg3);color:var(--muted);font-weight:600;font-size:13px;margin-top:12px}
   .touchPick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
   .touchPick .btn{padding:11px 6px;font-size:13px;justify-content:center;text-align:center}
+  .invRow{display:flex;gap:8px}
+  .invRow input{flex:1;min-width:0;background:var(--bg3);border:1px solid var(--line);border-radius:9px;padding:9px 10px;color:var(--text);font-size:12px}
   .photoBtn:hover{background:var(--active);color:#fff}
   .mActions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
 
@@ -1232,6 +1234,11 @@
         <button class="btn primary" id="svAddTag" style="margin-top:10px;width:100%">Создать тег сервера</button>
       </div>
       <div class="field" style="border-top:1px solid var(--line);padding-top:14px;margin-top:18px">
+        <label>Приглашение по ссылке</label>
+        <p class="mNote" style="margin:0 0 10px">Кинь ссылку другу в любой чат — он откроет её и вступит на сервер. Маяк запомнит, кто на сервере.</p>
+        <div class="invRow"><input id="svInvLink" readonly onclick="this.select()"><button class="btn primary" id="svInvCopy" title="Скопировать">Копировать</button></div>
+      </div>
+      <div class="field" style="border-top:1px solid var(--line);padding-top:14px;margin-top:18px">
         <label>Общий сервер</label>
         <p class="mNote" style="margin:0 0 10px">Отправь сервер другу по P2P — он получит его со всеми каналами, и сообщения каналов станут общими.</p>
         <button class="btn ghost" id="svShare" style="width:100%"><span class="ic-svg" data-ic="link"></span> Поделиться сервером с другом</button>
@@ -1248,6 +1255,7 @@
       </div>
       <div class="mActions" style="justify-content:space-between">
         <button class="btn danger" id="svDelete">Удалить сервер</button>
+        <button class="btn danger" id="svLeave" style="display:none">Покинуть сервер</button>
         <button class="btn ghost" data-close>Отмена</button>
         <button class="btn primary" id="svSave">Сохранить</button>
       </div>
@@ -1393,7 +1401,7 @@
     <button id="soResetBtn" style="display:none" title="Сбросить масштаб (двойной клик/тап)">⟲</button>
     <button id="shareOverlayClose" title="Закрыть"><span class="ic-svg" data-ic="x"></span></button>
   </div>
-  <div class="soHint" id="soHint">Колесо / пинч — зум · перетаскивание — сдвиг · двойной клик — сброс</div>
+  <div class="soHint" id="soHint">Колесо / пинч — зум · перетаскивание — сдвиг · двойной клик — сброс · Esc / ✕ — закрыть</div>
 </div>
 
 <!-- ============ ВХОДЯЩИЙ ЗВОНОК (по центру) ============ -->
@@ -1984,6 +1992,9 @@ function enterApp(){
   netBeat();
   netPeersRefresh();
   netPollLoop();
+  /* серверы: вступить по ссылке ?srv= из URL + вернуть составы с кэша */
+  srvRestoreAll();
+  setInterval(()=>{ if(mode === "server" && activeServerId && SERVERS[activeServerId] && SERVERS[activeServerId].remote) srvSyncMembers(activeServerId, true); }, 30000);
   /* при старте сами подключаемся к друзьям через маяк — очередь доставится */
   setTimeout(netReconnectAll, 5000);
   setTimeout(()=>toast(`Добро пожаловать в <b>Orbit</b>, ${esc(ME.name)}`),400);
@@ -2559,6 +2570,8 @@ function switchToServer(id){
   currentChannel = first.id;
   renderRail(); renderChannels(); renderMessages(); renderMembers(); renderProfile();
   updateDock();
+  /* сервер с маяка — обновляем состав участников */
+  if(SERVERS[id] && SERVERS[id].remote) srvSyncMembers(id, true);
 }
 function switchToHome(){
   mode = "home";
@@ -3121,19 +3134,44 @@ function renderMembers(){
     return;
   }
   const s = serverObj();
-  const botsOn = demoUsersOn();
-  const online = (botsOn ? s.online : (s.online.includes("me")?["me"]:[])).slice().sort(rankMemberSort);
-  const offline = (botsOn ? s.offline : []).slice().sort(rankMemberSort);
-  const row = uid=>{
-    const u = USERS[uid];
-    return `<div class="member" data-uid="${esc(uid)}">${avatarHTML(uid,"",true)}
-      <span class="nm">${uid==="me"?myNameHTML(""):esc(u.name)}</span>${tagChip(tagOf(uid))}</div>`;
-  };  el.innerHTML = `
+  const meLow = String(ME.name||"").toLowerCase();
+  /* участники: реальный состав с маяка (s.members) + онлайн/офлайн по пульсу.
+     Старые серверы (без реестра) — прежнее поведение (online/offline). */
+  let list = (s.members && s.members.length) ? s.members.map(m=>{
+    const low = String(m.nick||"").toLowerCase();
+    const isMe = low === meLow;
+    const uid = isMe ? "me" : (Object.keys(USERS).find(x=>USERS[x] && String(USERS[x].name||"").toLowerCase()===low) || null);
+    const online = isMe ? true : (!!m.online || (uid && USERS[uid] && USERS[uid].status === "online"));
+    return {uid, nick: m.nick, online, isMe};
+  }) : [];
+  if(!list.length){
+    const botsOn = demoUsersOn();
+    const onUids = (botsOn ? s.online : (s.online.includes("me")?["me"]:[]));
+    const offUids = (botsOn ? s.offline : []);
+    list = onUids.map(uid=>({uid, nick: uid==="me"?ME.name:((USERS[uid]&&USERS[uid].name)||uid), online:true, isMe:uid==="me"}))
+      .concat(offUids.map(uid=>({uid, nick:(USERS[uid]&&USERS[uid].name)||uid, online:false, isMe:false})));
+  }
+  const cmp = (a,b)=>{
+    if(a.isMe) return -1; if(b.isMe) return 1;
+    const ra = roleRank(tagOfName(a.nick)), rb = roleRank(tagOfName(b.nick));
+    if(ra !== rb) return rb - ra;
+    return String(a.nick||"").localeCompare(String(b.nick||""), "ru");
+  };
+  const online = list.filter(r=>r.online).sort(cmp);
+  const offline = list.filter(r=>!r.online).sort(cmp);
+  const row = r=>{
+    const uid = r.uid;
+    const nm = r.isMe ? myNameHTML("") : esc(r.nick||"Участник");
+    const chip = r.isMe ? "" : tagChip(tagOfName(r.nick));
+    const av = r.isMe ? avatarHTML("me","",true) : (uid ? avatarHTML(uid,"",true) : memberAvHTML(r.nick, r.online));
+    return `<div class="member" data-uid="${esc(uid||"")}">${av}<span class="nm">${nm}</span>${chip}</div>`;
+  };
+  el.innerHTML = `
     <div class="roleGrp">В сети — ${online.length}</div>${online.map(row).join("")}`+
     `<div class="roleGrp">Офлайн — ${offline.length}</div>${offline.map(row).join("")}`;
   $("membersHead").innerHTML = `Участники ${s.name} — <span id="mCount"></span>`;
-  $("mCount").textContent = s.online.length + s.offline.length;
-  el.querySelectorAll(".member").forEach(m=>m.onclick=()=>{ renderProfile(m.dataset.uid || "me"); openModal("modalProfile"); });
+  $("mCount").textContent = list.length;
+  el.querySelectorAll(".member").forEach(m=>{ const uid = m.dataset.uid; if(uid) m.onclick=()=>{ renderProfile(uid); openModal("modalProfile"); }; });
 }
 
 /* ================= ОТПРАВКА ================= */
@@ -3892,6 +3930,8 @@ $("svcCreate").onclick = ()=>{
   saveAccount();
   renderRail(); renderChannels(); renderMessages(); renderMembers(); renderProfile();
   closeModal();
+  /* регистрируем на маяке — появится ссылка-приглашение */
+  srvRegisterRemote(id);
   toast(`Сервер <b>${esc(name)}</b> создан — добавь каналы кнопкой ＋ справа от разделов`);
 };
 
@@ -3907,6 +3947,11 @@ function openServerSettings(){
   gradRow($("svColors"), svGrad, i=>svGrad=i);
   gradRow($("svTagColors"), 0, i=>svtGrad=i);
   $("svDelete").style.display = BASE_SERVERS.includes(activeServerId) ? "none" : "block";
+  /* приглашение по ссылке + выход (только не-владелец) */
+  $("svInvLink").value = serverInviteURL(activeServerId);
+  $("svInvCopy").onclick = ()=>{ copyText($("svInvLink").value); toast("Ссылка-приглашение скопирована — отправь её другу"); };
+  $("svLeave").style.display = (BASE_SERVERS.includes(activeServerId) || isServerOwner(s)) ? "none" : "block";
+  $("svLeave").onclick = leaveServer;
   /* роли участников — только владелец */
   const own = isServerOwner(s);
   const rb = $("svRolesBox");
@@ -4060,6 +4105,8 @@ $("svSave").onclick = ()=>{
   s.icon = ($("svIcon").value.trim() || name[0]).toUpperCase().slice(0,2);
   s.grad = [SERVER_GRADS[svGrad].a, SERVER_GRADS[svGrad].b];
   saveAccount();
+  /* владелец — обновляем имя/значок и на маяке */
+  if(isServerOwner(s)) srvRegisterRemote(s.id);
   renderRail(); renderChannels(); renderProfile();
   closeModal();
   toast(`Настройки сервера <b>${esc(name)}</b> сохранены`);
@@ -4089,6 +4136,155 @@ function shareServerWithFriend(){
   toast(`Сервер <b>${esc(s.name)}</b> отправлен другу <b>${esc(p2p.remoteName||"собеседнику")}</b> — он получит его со всеми каналами`);
 }
 $("svShare").onclick = shareServerWithFriend;
+
+/* ===== СЕРВЕРЫ НА МАЯКЕ: реестр участников и приглашения по ссылке =====
+   Маяк (Render) хранит только состав сервера: кто на нём, имя и значок.
+   Сообщения, роли и файлы — как и раньше, у клиентов. Онлайн/офлайн
+   участника маяк вычисляет по своему пульсу в момент запроса. */
+function serverInviteURL(sid){
+  /* ссылку строим от основного маяка (Render) — её можно кинуть в любой чат */
+  return netServerMain() + "/?srv=" + sid;
+}
+/* владелец регистрирует сервер на маяке (или обновляет имя/значок) */
+async function srvRegisterRemote(sid){
+  const s = SERVERS[sid]; if(!s || isGuest) return false;
+  try{
+    const j = await netFetch("/api/srv-create", {sid, nick: ME.name, name: s.name,
+      icon: s.icon || String(s.name||"S")[0].toUpperCase(), grad: s.grad || ["#6366f1","#8b5cf6"]}, 7000);
+    if(j && j.ok) s.remote = true;
+    return !!(j && j.ok);
+  }catch(e){ return false; }
+}
+/* участник вступает по ссылке-приглашению */
+async function srvJoinRemote(sid){
+  if(isGuest) return false;
+  try{
+    const j = await netFetch("/api/srv-join", {sid, nick: ME.name}, 7000);
+    return !!(j && j.ok);
+  }catch(e){ return false; }
+}
+/* системная строка в общий канал сервера (как «сервер создан тобой») */
+function addServerSystemMsg(sid, html){
+  const s = SERVERS[sid]; if(!s) return;
+  const ch = (s.text||[]).find(c=>String(c.name).toLowerCase()==="общий") || (s.text||[])[0];
+  if(!ch) return;
+  const msg = {sys: html, t: nowTime(), ts: Date.now()};
+  const last = ch.messages[ch.messages.length-1];
+  if(last && last.sys === msg.sys) return;   /* не дублируем одинаковую строку подряд */
+  ch.messages.push(msg);
+  saveAccount();
+}
+/* обновить состав сервера с маяка: участники + онлайн/офлайн прямо сейчас.
+   Diff по вступившим/ушедшим — системные строки «вступил(а)»/«покинул(а)». */
+async function srvSyncMembers(sid, silent){
+  const s = SERVERS[sid]; if(!s || isGuest) return;
+  let j = null;
+  try{ j = await netFetch("/api/srv-get", {sid}, 7000); }catch(e){ j = null; }
+  if(!j || !j.ok || !j.srv){
+    /* маяк упал/спит — состав остаётся в локальном кэше (SERVERS в localStorage),
+       вернётся, как только маяк ответит */
+    if(!silent) toast("Маяк не ответил — участники из последней синхронизации");
+    return;
+  }
+  const prev = new Set((s.members||[]).map(m=>String(m.nick||"").toLowerCase()));
+  const meLow = String(ME.name||"").toLowerCase();
+  const prevKnown = s.lastKnown || {};
+  s.members = j.srv.members || [];
+  s.remote = true;
+  if(j.srv.ownerNick) s.ownerNick = j.srv.ownerNick;
+  const nowSet = new Set(s.members.map(m=>String(m.nick||"").toLowerCase()));
+  /* ушедшие: кого раньше видели, а теперь нет (кроме себя) */
+  for(const k of prev){
+    if(!nowSet.has(k) && k !== meLow && prevKnown[k]){
+      addServerSystemMsg(sid, `👋 <b>${esc(prevKnown[k])}</b> покинул(а) сервер`);
+    }
+  }
+  /* вступившие: новые, кого раньше не видели (кроме себя) */
+  for(const m of s.members){
+    const k = String(m.nick||"").toLowerCase();
+    if(k !== meLow && !prev.has(k) && !prevKnown[k] && s.memberSeen && !s.memberSeen[k]){
+      addServerSystemMsg(sid, `🎉 <b>${esc(m.nick)}</b> вступил(а) на сервер по приглашению`);
+    }
+  }
+  s.lastKnown = {};
+  s.memberSeen = s.memberSeen || {};
+  s.members.forEach(m=>{
+    const k = String(m.nick||"").toLowerCase();
+    s.lastKnown[k] = m.nick;
+    s.memberSeen[k] = true;
+  });
+  saveAccount();
+  if(mode === "server" && activeServerId === sid) renderMembers();
+}
+/* вступить по ссылке ?srv=ID из URL (или по кнопке) */
+async function srvJoinByURL(sid){
+  if(!sid || isGuest) return;
+  /* сервер уже есть локально (кэш) — обновляем состав и открываем */
+  if(SERVERS[sid]){
+    const ok = await srvJoinRemote(sid);
+    await srvSyncMembers(sid, true);
+    switchToServer(sid);
+    toast(ok ? `Сервер <b>${esc(SERVERS[sid].name)}</b> — ты снова участник` : `Сервер <b>${esc(SERVERS[sid].name)}</b> открыт из локальной копии (маяк не ответил)`);
+    return;
+  }
+  let j = null;
+  try{ j = await netFetch("/api/srv-get", {sid}, 9000); }catch(e){ j = null; }
+  if(!j || !j.ok || !j.srv){
+    toast("Маяк не ответил — сервер по ссылке не найден. Проверь ссылку или попробуй позже.");
+    return;
+  }
+  const srv = j.srv;
+  const id = srv.id;
+  SERVERS[id] = {
+    id, name: srv.name||"Сервер", icon: srv.icon||String(srv.name||"S")[0].toUpperCase(),
+    grad: srv.grad||["#6366f1","#8b5cf6"], created:false, remote:true,
+    ownerNick: srv.ownerNick||null,
+    text:[{id:id+"-c1", name:"общий", topic:"Общий канал — общайся свободно",
+      messages:[{sys:`Ты вступил(а) на сервер <b>${esc(srv.name||"Сервер")}</b> по приглашению`}], created:true}],
+    voice:[{id:id+"-v1", name:"Зал 1", people:[]}],
+    members: srv.members||[], lastKnown:{}, memberSeen:{}
+  };
+  const ok = await srvJoinRemote(id);
+  await srvSyncMembers(id, true);
+  saveAccount();
+  switchToServer(id);
+  toast(ok ? `Ты на сервере <b>${esc(srv.name||"Сервер")}</b> — маяк записал тебя в участники` : "Сервер добавлен, но маяк не ответил — участники подтянутся позже");
+}
+/* при старте: ссылка ?srv= из URL + возврат составов всех серверов (кэш при сне маяка) */
+async function srvRestoreAll(){
+  if(isGuest) return;
+  const urlSrv = new URLSearchParams(location.search).get("srv");
+  if(urlSrv && !SERVERS[urlSrv]) await srvJoinByURL(urlSrv);
+  for(const sid of Object.keys(SERVERS)){
+    if(SERVERS[sid].remote) await srvSyncMembers(sid, true);
+  }
+}
+/* выйти из сервера: маяк убирает из состава, остальные увидят системную строку */
+async function leaveServer(){
+  const s = SERVERS[activeServerId]; if(!s) return;
+  const name = s.name, id = s.id;
+  try{ await netFetch("/api/srv-leave", {sid:id, nick: ME.name}, 7000); }catch(e){}
+  delete SERVERS[id];
+  saveAccount();
+  const others = Object.keys(SERVERS);
+  if(others.length){ switchToServer(others[0]); }
+  else switchToHome();
+  closeModal();
+  toast(`Ты покинул(а) сервер <b>${esc(name)}</b> — маяк убрал тебя из участников`);
+}
+/* тег по имени участника (даже если его ещё нет в USERS) */
+function tagOfName(nick){
+  if(!nick) return "MEMBER";
+  const s = serverObj();
+  if(s && s.roles && s.roles[nick]) return s.roles[nick];
+  const uid = Object.keys(USERS).find(x=>USERS[x] && String(USERS[x].name||"").toLowerCase() === String(nick).toLowerCase());
+  return uid ? tagOf(uid) : "MEMBER";
+}
+/* аватар по имени без записи в USERS (участник с маяка, которого ещё не видели) */
+function memberAvHTML(nick, online){
+  const st = online ? "on" : "off";
+  return `<div class="av st-${st}" data-uid="" style="background:linear-gradient(135deg,#39435c,#5865F2)"><span class="avCircle">${esc(String(nick||"?")[0].toUpperCase())}</span><span class="st ${st}"></span></div>`;
+}
 $("svAddTag").onclick = ()=>{
   const raw = $("svTagName").value;
   const color = SERVER_GRADS[svtGrad].a;
@@ -4103,6 +4299,10 @@ $("svAddTag").onclick = ()=>{
 $("svDelete").onclick = ()=>{
   if(BASE_SERVERS.includes(activeServerId)){ toast("Базовый сервер удалить нельзя"); return; }
   const name = SERVERS[activeServerId].name;
+  /* владелец — удаляем сервер и на маяке */
+  if(isServerOwner(SERVERS[activeServerId])){
+    try{ netFetch("/api/srv-delete", {sid:activeServerId, nick: ME.name}, 6000); }catch(e){}
+  }
   delete SERVERS[activeServerId];
   activeServerId = "orbit";
   currentChannel = SERVERS.orbit.text[0].id;
@@ -5532,6 +5732,9 @@ soOverlay.addEventListener("wheel", e=>{
 }, {passive:false});
 /* перетаскивание и пинч (мышь + палец) */
 soOverlay.addEventListener("pointerdown", e=>{
+  /* кнопки панели (закрыть/сброс) не перехватываем — иначе pointer-capture
+     съедает клик по ним, и полноэкранный просмотр не закрыть без переподключения */
+  if(e.target && e.target.closest && e.target.closest(".soBar")) return;
   soOverlay.setPointerCapture && soOverlay.setPointerCapture(e.pointerId);
   soPointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
   if(soPointers.size === 1){ soDrag = {x:e.clientX, y:e.clientY}; }
@@ -5613,9 +5816,9 @@ function renderShareOpts(){
   $("shareOpts").querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{ shareSel=b.dataset.opt; renderShareOpts(); });
 }
 /* Когда системный захват экрана недоступен (iPhone Safari и т.п.) — рисуем
-   живой анимированный «экран телефона» на canvas и отдаём его как НАСТОЯЩИЙ
-   видеопоток: собеседник видит трансляцию (а не пустоту), она идёт по WebRTC
-   и доезжает до просмотра в плитке звонка. */
+   живой анимированный экран ТЕЛЕФОНА на canvas (статус-бар с часами, виджет
+   времени, сетка приложений, док) и отдаём его как НАСТОЯЩИЙ видеопоток:
+   собеседник видит трансляцию, она идёт по WebRTC до плитки звонка. */
 function makeDemoShareStream(){
   try{
     const cv = document.createElement("canvas");
@@ -5624,54 +5827,94 @@ function makeDemoShareStream(){
     if(!ctx || !cv.captureStream) return null;
     const stream = cv.captureStream(12);
     const t0 = Date.now();
+    const MONTHS = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+    const DAYS = ["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"];
+    const APPS = [["Чаты","💬"],["Звонки","📞"],["Фото","🖼"],["Камера","📷"],
+                  ["Музыка","🎵"],["Карты","🗺"],["Погода","⛅"],["Часы","⏰"],
+                  ["Файлы","📁"],["Игры","🎮"],["Настройки","⚙️"],["Orbit","🔵"]];
+    const DOCK = [["Телефон","📱"],["Сообщения","💬"],["Браузер","🌐"],["Почта","✉️"]];
     let run = true, raf = 0;
     function frame(){
       if(!run) return;
       const t = (Date.now()-t0)/1000;
-      /* обои-градиент */
+      const now = new Date();
+      /* — обои: глубокий градиент + дрейфующие светящиеся пятна — */
       const g = ctx.createLinearGradient(0,0,540,960);
-      g.addColorStop(0,"#0e1320"); g.addColorStop(1,"#1b2440");
+      g.addColorStop(0,"#1b1440"); g.addColorStop(.55,"#251b52"); g.addColorStop(1,"#0f1b36");
       ctx.fillStyle = g; ctx.fillRect(0,0,540,960);
-      /* дышащие светящиеся круги */
-      ctx.fillStyle = "rgba(139,92,246,0.35)";
-      ctx.beginPath(); ctx.arc(270, 300+Math.sin(t)*25, 130, 0, 7); ctx.fill();
-      ctx.fillStyle = "rgba(34,211,238,0.25)";
-      ctx.beginPath(); ctx.arc(170, 620-Math.sin(t*0.7)*20, 90, 0, 7); ctx.fill();
-      /* статус-бар с живыми часами */
-      ctx.fillStyle = "rgba(255,255,255,0.85)";
-      ctx.font = "22px sans-serif";
+      ctx.fillStyle = "rgba(139,92,246,0.30)";
+      ctx.beginPath(); ctx.arc(420+Math.sin(t*0.3)*18, 250+Math.cos(t*0.24)*14, 150, 0, 7); ctx.fill();
+      ctx.fillStyle = "rgba(34,211,238,0.20)";
+      ctx.beginPath(); ctx.arc(120+Math.cos(t*0.21)*14, 660+Math.sin(t*0.29)*18, 110, 0, 7); ctx.fill();
+      ctx.fillStyle = "rgba(251,113,133,0.12)";
+      ctx.beginPath(); ctx.arc(60+Math.sin(t*0.18)*10, 300+Math.cos(t*0.22)*10, 70, 0, 7); ctx.fill();
+      /* — статус-бар: время, сигнал, батарея — */
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+      ctx.font = "600 24px 'Segoe UI',sans-serif";
       ctx.textAlign = "left";
-      const d = new Date();
-      ctx.fillText(String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0"), 30, 70);
+      ctx.fillText(String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"), 34, 46);
+      for(let i=0;i<4;i++){
+        const h = 6+i*3.4;
+        ctx.fillStyle = i<3 ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.35)";
+        ctx.fillRect(404+i*9, 42-h, 5.5, h);
+      }
+      const bLvl = 0.7 + 0.2*(0.5+0.5*Math.sin(t*0.15));
+      ctx.fillStyle = "rgba(255,255,255,0.5)";
+      ctx.fillRect(450, 34, 46, 22);
+      ctx.fillStyle = "rgba(255,255,255,0.95)";
+      ctx.fillRect(452, 36, 42*bLvl, 18);
+      ctx.fillRect(496, 40, 3, 10);
+      /* — виджет времени по центру — */
       ctx.textAlign = "center";
-      /* заголовок */
-      ctx.fillStyle = "#22d3ee";
-      ctx.font = "bold 46px sans-serif";
-      ctx.fillText("Orbit", 270, 190);
-      ctx.fillStyle = "rgba(255,255,255,0.45)";
-      ctx.font = "18px sans-serif";
-      ctx.fillText("трансляция экрана", 270, 225);
-      /* «сообщения» в чате */
-      const bubbles = [
-        {x:30, y:430, w:330, h:66, c:"#22d3ee", txt:"привет!"},
-        {x:180, y:540, w:330, h:66, c:"#8b5cf6", txt:"звоним…"},
-        {x:30, y:650, w:300, h:66, c:"#22d3ee", txt:"как дела?"}
-      ];
-      bubbles.forEach((b,i)=>{
-        const bob = Math.sin(t*2+i)*3;
-        ctx.fillStyle = b.c+"40";
+      ctx.fillStyle = "rgba(255,255,255,0.96)";
+      ctx.font = "600 92px 'Segoe UI',sans-serif";
+      ctx.fillText(String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"), 270, 265);
+      ctx.fillStyle = "rgba(255,255,255,0.62)";
+      ctx.font = "26px 'Segoe UI',sans-serif";
+      ctx.fillText(DAYS[now.getDay()]+" · "+now.getDate()+" "+MONTHS[now.getMonth()], 270, 305);
+      ctx.fillStyle = "rgba(255,255,255,0.32)";
+      ctx.font = "19px 'Segoe UI',sans-serif";
+      ctx.fillText("Киев · "+String(now.getSeconds()).padStart(2,"0")+" сек", 270, 334);
+      /* — сетка приложений (4×3) — */
+      ctx.font = "24px 'Segoe UI',sans-serif";
+      const gridY = 470, cellW = 540/4;
+      APPS.forEach((a,i)=>{
+        const col = i%4, row = (i/4)|0;
+        const x = cellW*col + cellW/2, y = gridY + row*122;
+        const bob = a[1]==="🔵" ? Math.sin(t*2.2)*4 : 0;
+        ctx.fillStyle = "rgba(255,255,255,0.09)";
         ctx.beginPath();
-        if(ctx.roundRect) ctx.roundRect(b.x, b.y+bob, b.w, b.h, 18); else ctx.rect(b.x, b.y+bob, b.w, b.h);
+        if(ctx.roundRect) ctx.roundRect(x-44, y-42+bob, 88, 88, 22); else ctx.rect(x-44, y-42+bob, 88, 88);
         ctx.fill();
-        ctx.fillStyle = "rgba(255,255,255,0.8)";
-        ctx.font = "20px sans-serif";
-        ctx.textAlign = "left";
-        ctx.fillText(b.txt, b.x+22, b.y+bob+40);
-        ctx.textAlign = "center";
+        if(a[1]==="🔵"){
+          ctx.strokeStyle = "rgba(34,211,238,0.55)"; ctx.lineWidth = 2;
+          ctx.beginPath();
+          if(ctx.roundRect) ctx.roundRect(x-44, y-42+bob, 88, 88, 22); else ctx.rect(x-44, y-42+bob, 88, 88);
+          ctx.stroke();
+        }
+        ctx.fillText(a[1], x, y+bob);
+        ctx.fillStyle = "rgba(255,255,255,0.82)";
+        ctx.font = "19px 'Segoe UI',sans-serif";
+        ctx.fillText(a[0], x, y+64+bob);
+        ctx.font = "24px 'Segoe UI',sans-serif";
       });
-      ctx.fillStyle = "rgba(255,255,255,0.3)";
-      ctx.font = "16px sans-serif";
-      ctx.fillText("· демо-режим трансляции ·", 270, 905);
+      /* — док — */
+      ctx.fillStyle = "rgba(255,255,255,0.10)";
+      ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(36, 838, 468, 92, 26); else ctx.rect(36, 838, 468, 92); ctx.fill();
+      DOCK.forEach((a,i)=>{
+        const x = 36 + 468*(i+0.5)/4, y = 886;
+        ctx.fillStyle = "rgba(255,255,255,0.12)";
+        ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x-38, y-38, 76, 76, 20); else ctx.rect(x-38, y-38, 76, 76); ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.font = "34px 'Segoe UI',sans-serif";
+        ctx.fillText(a[1], x, y+8);
+      });
+      /* — подпись и домашняя полоска — */
+      ctx.fillStyle = "rgba(255,255,255,0.28)";
+      ctx.font = "15px 'Segoe UI',sans-serif";
+      ctx.fillText("Orbit · демо-трансляция", 270, 948);
+      ctx.fillStyle = "rgba(255,255,255,0.75)";
+      ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(210, 956, 120, 6, 3); else ctx.rect(210, 956, 120, 6); ctx.fill();
       raf = requestAnimationFrame(frame);
     }
     raf = requestAnimationFrame(frame);
