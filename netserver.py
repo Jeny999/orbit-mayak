@@ -139,6 +139,7 @@ class NetRoutes:
                 "awaySince": body.get("awaySince") or 0,
                 "avatar": body.get("avatar") or None,
                 "tag": body.get("tag") or None,
+                "tagColor": body.get("tagColor") or None,
                 "dnd": bool(body.get("dnd")),
                 "in_call": bool(body.get("in_call")),
             }
@@ -195,6 +196,7 @@ class NetRoutes:
                       "status_text": u.get("status_text"), "away": u.get("away", False),
                       "awaySince": u.get("awaySince", 0),
                       "avatar": u.get("avatar"), "tag": u.get("tag"),
+                      "tagColor": u.get("tagColor"),
                       "dnd": u.get("dnd", False),
                       "in_call": u.get("in_call", False)}
                      for u in NET_USERS.values() if now - u.get("lastSeen", 0) <= NET_STALE]

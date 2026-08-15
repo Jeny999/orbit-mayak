@@ -423,6 +423,8 @@
   .stickPrev{width:74px;height:74px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:38px;flex:none;overflow:hidden}
   .stickPrev img{width:100%;height:100%;object-fit:cover}
   .photoBtn{width:100%;padding:10px;border-radius:10px;background:var(--bg3);color:var(--muted);font-weight:600;font-size:13px;margin-top:12px}
+  .touchPick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+  .touchPick .btn{padding:11px 6px;font-size:13px;justify-content:center;text-align:center}
   .photoBtn:hover{background:var(--active);color:#fff}
   .mActions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
 
@@ -973,6 +975,11 @@
     <div class="mHead"><h3>Передача файлов</h3><button class="x" data-close><span class="ic-svg" data-ic="x"></span></button></div>
     <div class="mBody">
       <p class="mNote">Перетащи файл или нажми на область. <b style="color:var(--text)">Лимит: 3 ГБ на файл</b> — в 120 раз больше, чем у Discord (25 МБ).</p>
+      <div id="touchPick" class="touchPick" hidden>
+        <button class="btn primary" id="pickCam">📷 Снять фото</button>
+        <button class="btn ghost" id="pickImg">🖼 Выбрать фото</button>
+        <button class="btn ghost" id="pickFile">📁 Файл</button>
+      </div>
       <div id="drop">
         <div class="big"><span class="ic-svg" data-ic="inbox"></span></div>
         <div class="t1">Брось файл сюда</div>
@@ -1436,6 +1443,7 @@
 <div id="lightbox" class="hidden"><img id="lightboxImg" alt=""><button id="lightboxClose"><span class="ic-svg" data-ic="x"></span></button></div>
 
 <input type="file" id="fileInput" hidden>
+<input type="file" id="camInput" accept="image/*" capture="environment" hidden>
 <input type="file" id="stickerImgInput" accept="image/*" hidden>
 <input type="file" id="avatarInput" accept="image/*" hidden>
 
@@ -2195,8 +2203,23 @@ function tagOf(userId){
   const s = serverObj();
   if(s && s.roles && u && u.name && s.roles[u.name]) return s.roles[u.name];
   /* живой тег абонента — прилетел с его пульса на маяке или по P2P в hello */
-  if(u && u.tag) return u.tag;
+  if(u && u.tag){
+    /* кастомный тег: цвет прилетел вместе с пульсом/hello — регистрируем на лету,
+       чтобы чип рендерился даже у тех, кому сам сервер с тегом ещё не присылали */
+    if(u.tagColor && !TAG_REGISTRY[u.tag]) TAG_REGISTRY[u.tag] = {label:u.tag, color:u.tagColor, custom:true};
+    return u.tag;
+  }
   return (activeServerId==="rat" && RAT_TAG[userId]) ? RAT_TAG[userId] : (GLOBAL_TAG[userId] || "MEMBER");
+}
+/* текущий тег своего ника (для пульса на маяк и hello) */
+function myTagLabel(){ return ME.tagByServer ? (ME.tagByServer[activeServerId] || Object.values(ME.tagByServer)[0] || null) : null; }
+/* цвет тега по названию — из реестра или своих тегов (для пульса/hello) */
+function tagColorOf(label){
+  if(!label) return null;
+  const t = TAG_REGISTRY[label];
+  if(t && t.color) return t.color;
+  const c = customTags.find(x=>x.label===label);
+  return c ? c.color : null;
 }
 /* владелец сервера: явный owner (общий сервер пришёл от друга) или встроенный «твой» Orbit */
 function isServerOwner(s){
@@ -2215,8 +2238,12 @@ function roleRank(label){
   return (t && t.rank) || 50;
 }
 function tagChip(label){
-  const t = TAG_REGISTRY[label];
-  if(!t) return "";
+  let t = TAG_REGISTRY[label];
+  if(!t){
+    /* кастомный тег, которого ещё нет в реестре (цвет ещё не прилетел) —
+       показываем нейтральным чипом; цвет подтянется при следующем пульсе/hello */
+    t = {label, color:"#22d3ee", custom:true};
+  }
   /* заметность по рангу: rank>=100 — крупный с рамкой (владелец/хранитель),
      rank>=70 — средний, остальные — обычный */
   const r = roleRank(label);
@@ -3309,7 +3336,17 @@ $("stickCreate").onclick = ()=>{
 };
 
 /* ================= ФАЙЛЫ ================= */
-function openFileModal(){ renderFileModal("idle"); openModal("modalFiles"); }
+function openFileModal(){
+  renderFileModal("idle");
+  /* на телефоне — быстрые кнопки: снять фото, выбрать фото/файл */
+  const tp = $("touchPick");
+  if(tp) tp.classList.toggle("hidden", !isTouchDev);
+  openModal("modalFiles");
+}
+$("pickCam").onclick = ()=>$("camInput").click();
+$("pickImg").onclick = ()=>$("fileInput").click();
+$("pickFile").onclick = ()=>$("fileInput").click();
+$("camInput").onchange = e=>{ startTransfer(e.target.files[0]); e.target.value=""; };
 function renderFileModal(state){
   $("drop").style.display = state==="idle" ? "flex" : "none";
   $("transferCard").classList.toggle("show", state==="transfer");
@@ -4810,7 +4847,7 @@ function renderCall(){
   if(share){
     const isCam = share.mode === "cam";
     $("shareMode").textContent = share.remote ? (isCam?`камера: ${share.remoteName||"P2P"}`:`просмотр: ${share.remoteName||"P2P"}`) : (isCam?"твоя камера":opt.label);
-    $("shareModeTag").textContent = isCam ? "КАМЕРА" : (share.remote ? "ВХОДЯЩАЯ" : opt.label);
+    $("shareModeTag").textContent = isCam ? "КАМЕРА" : (share.remote ? "ВХОДЯЩАЯ" : (share.demo ? "ДЕМО" : opt.label));
     $("shareSpecs").textContent = (share.remote || isCam) ? "P2P · WebRTC" : ((share.q||"1080p")+" · "+(share.fps||"60")+" fps");
     if(share.stream && sv){ sv.srcObject = share.stream; sv.style.display = "block"; $("shareFakeUI").style.display = "none"; }
     else if(sv){ sv.srcObject = null; sv.style.display = "none"; $("shareFakeUI").style.display = ""; }
@@ -5575,6 +5612,73 @@ function renderShareOpts(){
     </div>`).join("");
   $("shareOpts").querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{ shareSel=b.dataset.opt; renderShareOpts(); });
 }
+/* Когда системный захват экрана недоступен (iPhone Safari и т.п.) — рисуем
+   живой анимированный «экран телефона» на canvas и отдаём его как НАСТОЯЩИЙ
+   видеопоток: собеседник видит трансляцию (а не пустоту), она идёт по WebRTC
+   и доезжает до просмотра в плитке звонка. */
+function makeDemoShareStream(){
+  try{
+    const cv = document.createElement("canvas");
+    cv.width = 540; cv.height = 960;
+    const ctx = cv.getContext("2d");
+    if(!ctx || !cv.captureStream) return null;
+    const stream = cv.captureStream(12);
+    const t0 = Date.now();
+    let run = true, raf = 0;
+    function frame(){
+      if(!run) return;
+      const t = (Date.now()-t0)/1000;
+      /* обои-градиент */
+      const g = ctx.createLinearGradient(0,0,540,960);
+      g.addColorStop(0,"#0e1320"); g.addColorStop(1,"#1b2440");
+      ctx.fillStyle = g; ctx.fillRect(0,0,540,960);
+      /* дышащие светящиеся круги */
+      ctx.fillStyle = "rgba(139,92,246,0.35)";
+      ctx.beginPath(); ctx.arc(270, 300+Math.sin(t)*25, 130, 0, 7); ctx.fill();
+      ctx.fillStyle = "rgba(34,211,238,0.25)";
+      ctx.beginPath(); ctx.arc(170, 620-Math.sin(t*0.7)*20, 90, 0, 7); ctx.fill();
+      /* статус-бар с живыми часами */
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.font = "22px sans-serif";
+      ctx.textAlign = "left";
+      const d = new Date();
+      ctx.fillText(String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0"), 30, 70);
+      ctx.textAlign = "center";
+      /* заголовок */
+      ctx.fillStyle = "#22d3ee";
+      ctx.font = "bold 46px sans-serif";
+      ctx.fillText("Orbit", 270, 190);
+      ctx.fillStyle = "rgba(255,255,255,0.45)";
+      ctx.font = "18px sans-serif";
+      ctx.fillText("трансляция экрана", 270, 225);
+      /* «сообщения» в чате */
+      const bubbles = [
+        {x:30, y:430, w:330, h:66, c:"#22d3ee", txt:"привет!"},
+        {x:180, y:540, w:330, h:66, c:"#8b5cf6", txt:"звоним…"},
+        {x:30, y:650, w:300, h:66, c:"#22d3ee", txt:"как дела?"}
+      ];
+      bubbles.forEach((b,i)=>{
+        const bob = Math.sin(t*2+i)*3;
+        ctx.fillStyle = b.c+"40";
+        ctx.beginPath();
+        if(ctx.roundRect) ctx.roundRect(b.x, b.y+bob, b.w, b.h, 18); else ctx.rect(b.x, b.y+bob, b.w, b.h);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.8)";
+        ctx.font = "20px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(b.txt, b.x+22, b.y+bob+40);
+        ctx.textAlign = "center";
+      });
+      ctx.fillStyle = "rgba(255,255,255,0.3)";
+      ctx.font = "16px sans-serif";
+      ctx.fillText("· демо-режим трансляции ·", 270, 905);
+      raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+    stream.getVideoTracks().forEach(tr=>{ tr.addEventListener("ended", ()=>{ run = false; cancelAnimationFrame(raf); }); });
+    return stream;
+  }catch(e){ return null; }
+}
 function stopShare(){
   /* в комнатном звонке «Остановить» гасит свою трансляцию всем участникам */
   if(call && call.roomId && callRoom){ roomStopShare(); return; }
@@ -5611,6 +5715,18 @@ $("shareStart").onclick = async ()=>{
     }
   }catch(e){ stream = null; }
   if(!stream){
+    /* системный захват недоступен — рисуем анимированный экран на canvas и шлём
+       его как настоящий видеопоток: собеседник видит трансляцию, а не пустоту */
+    const demoStream = makeDemoShareStream();
+    if(demoStream){
+      shareStream = demoStream;
+      share = {mode:shareSel, startedAt:Date.now(), real:true, demo:true, stream:demoStream, q:shareQ, fps:shareFps};
+      demoStream.getVideoTracks().forEach(tr=>tr.addEventListener("ended", ()=>{ if(share && share.real){ stopShare(); } }));
+      closeModal(); renderCall();
+      p2pSendShare();
+      toast(`Трансляция (демо-видео): <b>${label}</b> — системный захват в этом браузере недоступен${isTouchDev ? " (iPhone Safari)" : ""}, идёт анимированный экран. На Android/ПК будет настоящий.`);
+      return;
+    }
     share = {mode:shareSel, startedAt:Date.now(), real:false, q:shareQ, fps:shareFps};
     closeModal(); renderCall();
     toast(`Трансляция (демо): <b>${label}</b> — реальный захват недоступен в этом браузере${isTouchDev ? " (на iPhone Safari нет getDisplayMedia — включи камеру или шэрь с Android/ПК)" : " (разреши доступ в системе)"}`);
@@ -6443,6 +6559,7 @@ function wireDataChannel(dc, pc){
           let ch = false;
           if(m.avatar && USERS[p2p.remoteId].avatar !== m.avatar){ USERS[p2p.remoteId].avatar = m.avatar; ch = true; }
           if(m.tag && USERS[p2p.remoteId].tag !== m.tag){ USERS[p2p.remoteId].tag = m.tag; ch = true; }
+          if(m.tagColor && USERS[p2p.remoteId].tagColor !== m.tagColor){ USERS[p2p.remoteId].tagColor = m.tagColor; ch = true; }
           const pDnd = !!m.dnd;
           if(!!USERS[p2p.remoteId].dnd !== pDnd){ USERS[p2p.remoteId].dnd = pDnd; ch = true; }
           const pCall = !!m.in_call;
@@ -6459,7 +6576,7 @@ function wireDataChannel(dc, pc){
         if(call && call.ringing && !call.roomId){ call.ringing = false; renderCall(); markCallStatus(); }
         if(p2p.autoFriend && !FRIENDS[p2p.remoteId]){ p2p.autoFriend = false; sendFriendReq(p2p.remoteId); }
         if(p2p.pendingAction === "call" && USERS[p2p.remoteId]){ p2p.pendingAction = null; callFriend(p2p.remoteId); }
-        if(!p2p.helloSent){ p2p.helloSent = true; try{ dc.send(JSON.stringify({type:"hello", name: ME.name, avatar: ME.avatar||null, tag: (ME.tagByServer ? (ME.tagByServer[activeServerId] || Object.values(ME.tagByServer)[0] || null) : null), dnd: isDND() ? 1 : 0, in_call: inCallNow() ? 1 : 0})); }catch(e){} }
+        if(!p2p.helloSent){ p2p.helloSent = true; try{ dc.send(JSON.stringify({type:"hello", name: ME.name, avatar: ME.avatar||null, tag: myTagLabel(), tagColor: tagColorOf(myTagLabel()), dnd: isDND() ? 1 : 0, in_call: inCallNow() ? 1 : 0})); }catch(e){} }
         flushPendingP2P();
         p2pStatusText(`Соединение активно: <b style="color:var(--green)">${esc(m.name)}</b> · прямой канал`);
         if(!recovering) toast(`P2P-связь установлена с <b>${esc(m.name)}</b> — компьютер ↔ компьютер, без сервера`);
@@ -6556,7 +6673,7 @@ function wireDataChannel(dc, pc){
     }
   };
   dc.onopen = ()=>{
-    if(p2p && p2p.pc === pc){ p2p.dcDead = false; p2p.lastPong = Date.now(); if(!p2p.helloSent){ p2p.helloSent = true; try{ dc.send(JSON.stringify({type:"hello", name: ME.name, avatar: ME.avatar||null, tag: (ME.tagByServer ? (ME.tagByServer[activeServerId] || Object.values(ME.tagByServer)[0] || null) : null), dnd: isDND() ? 1 : 0, in_call: inCallNow() ? 1 : 0})); }catch(e){} } }
+    if(p2p && p2p.pc === pc){ p2p.dcDead = false; p2p.lastPong = Date.now(); if(!p2p.helloSent){ p2p.helloSent = true; try{ dc.send(JSON.stringify({type:"hello", name: ME.name, avatar: ME.avatar||null, tag: myTagLabel(), tagColor: tagColorOf(myTagLabel()), dnd: isDND() ? 1 : 0, in_call: inCallNow() ? 1 : 0})); }catch(e){} } }
   };
   dc.onclose = ()=>{
     if(p2p && p2p.pc === pc){
@@ -6852,7 +6969,8 @@ async function netBeat(){
     status_text: st?st.text:null, away: st?st.away:false, awaySince: st&&st.awaySince?Math.floor(st.awaySince/1000):0,
     in_call: inCallNow() ? 1 : 0,
     avatar: ME.avatar||null,
-    tag: (ME.tagByServer ? (ME.tagByServer[activeServerId] || Object.values(ME.tagByServer)[0] || null) : null),
+    tag: myTagLabel(),
+    tagColor: tagColorOf(myTagLabel()),
     dnd: isDND() ? 1 : 0}, 6000);
   if(j && j.ok){
     netFails = 0;
@@ -6910,6 +7028,7 @@ async function netPeersRefresh(){
       if(uid){
         if(p.avatar && USERS[uid].avatar !== p.avatar){ USERS[uid].avatar = p.avatar; metaChanged = true; }
         if(p.tag && USERS[uid].tag !== p.tag){ USERS[uid].tag = p.tag; metaChanged = true; }
+        if(p.tagColor && USERS[uid].tagColor !== p.tagColor){ USERS[uid].tagColor = p.tagColor; metaChanged = true; }
         const pDnd = !!p.dnd;
         if(!!USERS[uid].dnd !== pDnd){ USERS[uid].dnd = pDnd; metaChanged = true; }
         const pCall = !!p.in_call;
