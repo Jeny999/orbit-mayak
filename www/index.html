@@ -129,6 +129,7 @@
   .frRow .st.on{background:var(--green)} .frRow .st.off{background:var(--faint)}
   .frRow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
   .frRow .frMain{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+  .frRow .nmRow{display:flex;align-items:center;gap:5px;min-width:0}
   .frRow .frMain .nm{flex:none}
   .frRow .gline{font-size:10.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:1px}
   .chipSt{border:1px solid var(--line);background:var(--bg3);color:var(--muted);border-radius:999px;padding:6px 13px;font-size:12px;cursor:pointer}
@@ -520,15 +521,19 @@
   #roomShareSwitcher .swChip.on{background:var(--grad);color:#fff;border-color:transparent;font-weight:700}
   #roomShareSwitcher .swChip:hover:not(.on){border-color:var(--acc1);color:var(--acc1)}
   /* полноэкранный просмотр трансляции (работает и на телефоне, где нет requestFullscreen) */
-  #shareOverlay{position:fixed;inset:0;z-index:100000;background:#000;display:flex;align-items:center;justify-content:center}
+  #shareOverlay{position:fixed;inset:0;z-index:100000;background:#000;display:flex;align-items:center;justify-content:center;touch-action:none}
   #shareOverlay.hidden{display:none}
-  #shareOverlayVideo{width:100%;height:100%;object-fit:contain;background:#000}
-  #shareOverlay .soBar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:linear-gradient(rgba(0,0,0,.75),transparent);color:#fff;font-size:12.5px;font-weight:700;letter-spacing:.5px;z-index:2}
-  #shareOverlay .soBar .soLive{display:flex;align-items:center;gap:7px}
-  #shareOverlay .soBar .dot{width:8px;height:8px;border-radius:50%;background:var(--red);animation:pulse 1.2s infinite}
-  #shareOverlay .soBar button{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  #shareOverlay .soStage{position:absolute;inset:0;overflow:hidden;touch-action:none}
+  #shareOverlayVideo{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;background:#000;transform-origin:0 0;will-change:transform;cursor:grab}
+  #shareOverlayVideo.dragging{cursor:grabbing}
+  #shareOverlay .soBar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:linear-gradient(rgba(0,0,0,.75),transparent);color:#fff;font-size:12.5px;font-weight:700;letter-spacing:.5px;z-index:2}
+  #shareOverlay .soBar .soLive{display:flex;align-items:center;gap:7px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #shareOverlay .soBar .dot{width:8px;height:8px;border-radius:50%;background:var(--red);animation:pulse 1.2s infinite;flex:none}
+  #shareOverlay .soBar .soZoom{flex:none;font-size:12px;font-weight:700;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 10px}
+  #shareOverlay .soBar button{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
   #shareOverlay .soBar button:hover{background:rgba(255,255,255,.22)}
   #shareOverlay .soBar .ic-svg{width:16px;height:16px}
+  #shareOverlay .soHint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:11px;padding:5px 12px;border-radius:999px;z-index:2;pointer-events:none;white-space:nowrap}
   /* бейдж «ЭКРАН» на плитке участника, который транслирует */
   .cTile .scrBadge{position:absolute;top:6px;left:6px;background:var(--red);color:#fff;font-size:8.5px;font-weight:800;letter-spacing:.6px;padding:2px 6px;border-radius:10px}
   #callGrid{display:flex;flex-direction:column;gap:8px}
@@ -1260,13 +1265,18 @@
 
 <div id="callPill" class="hidden" title="Развернуть звонок"><span class="dot"></span><span class="txt" id="callPillText">Звонок</span></div>
 
-<!-- ============ ПОЛНЫЙ ЭКРАН ТРАНСЛЯЦИИ ============ -->
+<!-- ============ ПОЛНЫЙ ЭКРАН ТРАНСЛЯЦИИ (с зумом: колесо/пинч, перетаскивание, сброс) ============ -->
 <div id="shareOverlay" class="hidden">
-  <video id="shareOverlayVideo" autoplay playsinline muted></video>
+  <div class="soStage" id="soStage">
+    <video id="shareOverlayVideo" autoplay playsinline muted></video>
+  </div>
   <div class="soBar">
     <span class="soLive"><span class="dot"></span>ТРАНСЛЯЦИЯ · <span id="shareOverlayTitle">Экран</span></span>
+    <span class="soZoom" id="soZoom" style="display:none">×1</span>
+    <button id="soResetBtn" style="display:none" title="Сбросить масштаб (двойной клик/тап)">⟲</button>
     <button id="shareOverlayClose" title="Закрыть"><span class="ic-svg" data-ic="x"></span></button>
   </div>
+  <div class="soHint" id="soHint">Колесо / пинч — зум · перетаскивание — сдвиг · двойной клик — сброс</div>
 </div>
 
 <!-- ============ ВХОДЯЩИЙ ЗВОНОК (по центру) ============ -->
@@ -1929,7 +1939,8 @@ const TAG_REGISTRY = {
   VIP:          {label:"VIP",          color:"#c084fc", icon:"★",  servers:["orbit"]},
   ОБИТАТЕЛЬ:    {label:"ОБИТАТЕЛЬ",    color:"#2bd97c", icon:"🌍", servers:["rat"]},
   ИССЛЕДОВАТЕЛЬ:{label:"ИССЛЕДОВАТЕЛЬ",color:"#22d3ee", icon:"🛰", servers:["rat"]},
-  ХРАНИТЕЛЬ:    {label:"ХРАНИТЕЛЬ",    color:"#f5b83d", icon:"🗝", servers:["rat"]}
+  ХРАНИТЕЛЬ:    {label:"ХРАНИТЕЛЬ",    color:"#f5b83d", icon:"🗝", servers:["rat"]},
+  MEMBER:       {label:"MEMBER",       color:"#8b98a5", icon:"●", servers:["orbit","rat"]}
 };
 function registerTagRegistry(){
   customTags.forEach(t=>{
@@ -2054,6 +2065,9 @@ const channelObj = ()=>serverObj().text.find(c=>c.id===currentChannel);
 /* ================= ТЕГИ: РЕНДЕР И ПОПАП ================= */
 function tagOf(userId){
   if(userId==="me") return ME.tagByServer[activeServerId] || "MEMBER";
+  /* живой тег абонента — прилетел с его пульса на маяке или по P2P в hello */
+  const u = USERS[userId];
+  if(u && u.tag) return u.tag;
   return (activeServerId==="rat" && RAT_TAG[userId]) ? RAT_TAG[userId] : (GLOBAL_TAG[userId] || "MEMBER");
 }
 function tagChip(label){
@@ -2208,7 +2222,7 @@ function renderHomePanel(){
       ? `<span class="gline" style="color:${stRow.away?"var(--amber)":"var(--green)"}">${esc(stRow.text)}${stRow.away&&stRow.awaySince?` · ${fmtDur(Date.now()-stRow.awaySince*1000)}`:``}</span>`
       : `<span class="gline">был(а) со статусом «${esc(stRow.text)}»${stRow.away&&stRow.awaySince?` · ${fmtDur(Date.now()-stRow.awaySince*1000)}`:``}</span>`) : "";
     return `<button class="frRow ${active?"active":""}" data-dm="${f}">${avatarHTML(f,"",true)}
-      <div class="frMain"><span class="nm">${esc(u.name)}</span>${gl?`<span class="gline">играет в ${esc(gl)}</span>`:""}${stLine}</div>${un?`<span class="unreadBadge">${un>99?"99+":un}</span>`:""}</button>`;
+      <div class="frMain"><span class="nmRow"><span class="nm">${esc(u.name)}</span>${tagChip(tagOf(f))}</span>${gl?`<span class="gline">играет в ${esc(gl)}</span>`:""}${stLine}</div>${un?`<span class="unreadBadge">${un>99?"99+":un}</span>`:""}</button>`;
   }).join("");
   const newDmBtn = `<button class="frRow new" id="newDmBtn"><span class="ic" style="width:28px;display:flex;justify-content:center;color:var(--acc1)">${ic("plus")}</span><span class="nm">Написать</span></button>
   <button class="frRow" id="addFriendNavBtn" style="color:var(--green)"><span class="ic" style="width:28px;display:flex;justify-content:center">${ic("plus")}</span><span class="nm" style="font-weight:600">Добавить в друзья по нику</span></button>`;
@@ -2232,7 +2246,8 @@ function renderHomePanel(){
     const pu = USERS[id];
     const g = (pu && pu.g) || ["#5865F2", "#22d3ee"];
     const first = esc(String(u.name || "?")[0].toUpperCase());
-    return `<div class="frRow" style="padding:7px 10px"><div class="av" style="background:linear-gradient(135deg,${g[0]},${g[1]})"><span class="avCircle">${first}</span></div>
+    const avInner = (pu && pu.avatar) ? `<img src="${pu.avatar}" alt="">` : first;
+    return `<div class="frRow" style="padding:7px 10px"><div class="av" style="background:linear-gradient(135deg,${g[0]},${g[1]})"><span class="avCircle">${avInner}</span></div>
       <span class="nm" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(u.name)}</span>
       ${u.reqSent?`<span class="cnt" style="font-size:11px;color:var(--faint)">заявка…</span>`:`<button class="miniBtn" data-friendreq="${id}" title="Отправить заявку в друзья">${ic("plus")}</button>`}
       <button class="miniBtn" data-call2="${id}" title="Позвонить">${ic("phone")}</button>
@@ -2562,7 +2577,8 @@ function renderMessages(){
     const u = USERS[currentDM];
     if(!u){ headHash.textContent=""; headName.textContent="ЛС"; headTopic.innerHTML="собеседник больше недоступен"; el.innerHTML=`<div class="dateDiv">ЛС</div>`; $("dmCallBtn").style.display="none"; $("toolCall").style.display=""; $("meStatus").textContent="в сети"; return; }
     headHash.textContent = "";
-    headName.textContent = u.name;
+    headName.innerHTML = esc(u.name) + tagChip(tagOf(currentDM));
+    headName.title = u.name + (USERS[currentDM] && USERS[currentDM].tag ? " · " + USERS[currentDM].tag : "");
     const live = p2p && p2p.dc && p2p.dc.readyState === "open" && p2p.remoteId === currentDM;
     const queued = pendingP2PMsgs.filter(m=>m.id === currentDM).length;
     const gl = gameOf(u.name);
@@ -4397,23 +4413,106 @@ function shareFullscreen(){
   else if(share) title = "Твоя трансляция";
   openShareOverlay(v.srcObject, title);
 }
+/* — зум и перетаскивание в полноэкранном просмотре (мелкий текст видно!) — */
+let soZoom = 1, soTx = 0, soTy = 0;
+let soPinchD = 0, soPinchZ = 1, soPinchC = null;
+let soDrag = null, soLastTap = 0;
+const soPointers = new Map();
+function soApply(){
+  const v = $("shareOverlayVideo"), zEl = $("soZoom"), rEl = $("soResetBtn");
+  if(!v) return;
+  v.style.transform = `translate(${soTx}px, ${soTy}px) scale(${soZoom})`;
+  if(zEl){ zEl.textContent = "×" + soZoom.toFixed(1); zEl.style.display = soZoom > 1.01 ? "" : "none"; }
+  if(rEl) rEl.style.display = soZoom > 1.01 ? "" : "none";
+}
+function soReset(){
+  soZoom = 1; soTx = 0; soTy = 0;
+  soApply();
+}
+function soClamp(){
+  const r = $("shareOverlay").getBoundingClientRect();
+  const maxTx = r.width  * (soZoom - 1) / 2;
+  const maxTy = r.height * (soZoom - 1) / 2;
+  soTx = Math.max(-maxTx, Math.min(maxTx, soTx));
+  soTy = Math.max(-maxTy, Math.min(maxTy, soTy));
+}
+function soZoomAt(nz, mx, my){
+  if(nz < 1) nz = 1; if(nz > 8) nz = 8;
+  if(nz === soZoom) return;
+  /* точка под курсором/пальцами остаётся на месте */
+  soTx = mx - (mx - soTx) * (nz / soZoom);
+  soTy = my - (my - soTy) * (nz / soZoom);
+  soZoom = nz;
+  soClamp();
+  soApply();
+}
 function openShareOverlay(stream, title){
   const ov = $("shareOverlay"), v = $("shareOverlayVideo");
   if(!ov || !v) return;
   v.srcObject = stream || null;
   if(title) $("shareOverlayTitle").textContent = title;
+  soReset();
   ov.classList.remove("hidden");
   if(v.play) v.play().catch(()=>{});
 }
 function closeShareOverlay(){
   const ov = $("shareOverlay"), v = $("shareOverlayVideo");
   if(v) v.srcObject = null;
+  soReset();
+  soPointers.clear(); soDrag = null;
   if(ov) ov.classList.add("hidden");
 }
 $("shareFullscreen").onclick = e=>{ e.stopPropagation(); shareFullscreen(); };
 $("shareVideo").addEventListener("click", ()=>{ shareFullscreen(); });
 $("shareOverlayClose").onclick = closeShareOverlay;
-$("shareOverlay").addEventListener("click", e=>{ if(e.target === $("shareOverlay") || e.target === $("shareOverlayVideo")) closeShareOverlay(); });
+$("soResetBtn").onclick = soReset;
+const soOverlay = $("shareOverlay");
+/* колесо мыши — зум к курсору */
+soOverlay.addEventListener("wheel", e=>{
+  e.preventDefault();
+  const r = soOverlay.getBoundingClientRect();
+  soZoomAt(soZoom * (1 - e.deltaY * 0.0012), e.clientX - r.left, e.clientY - r.top);
+}, {passive:false});
+/* перетаскивание и пинч (мышь + палец) */
+soOverlay.addEventListener("pointerdown", e=>{
+  soOverlay.setPointerCapture && soOverlay.setPointerCapture(e.pointerId);
+  soPointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if(soPointers.size === 1){ soDrag = {x:e.clientX, y:e.clientY}; }
+  if(soPointers.size === 2){
+    soDrag = null;
+    const pts = [...soPointers.values()];
+    soPinchD = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+    soPinchZ = soZoom;
+    soPinchC = {x:(pts[0].x + pts[1].x)/2, y:(pts[0].y + pts[1].y)/2};
+  }
+});
+soOverlay.addEventListener("pointermove", e=>{
+  if(!soPointers.has(e.pointerId)) return;
+  soPointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if(soPointers.size === 2 && soPinchD > 0 && soPinchC){
+    const pts = [...soPointers.values()];
+    const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+    const r = soOverlay.getBoundingClientRect();
+    soZoomAt(soPinchZ * (d / soPinchD), soPinchC.x - r.left, soPinchC.y - r.top);
+  } else if(soDrag && soZoom > 1.01){
+    const dx = e.clientX - soDrag.x, dy = e.clientY - soDrag.y;
+    soDrag = {x:e.clientX, y:e.clientY};
+    soTx += dx; soTy += dy;
+    soClamp(); soApply();
+  }
+});
+function soEndPointer(e){
+  if(soPointers.has(e.pointerId)) soPointers.delete(e.pointerId);
+  soDrag = null;
+  if(soPointers.size === 0 && e.pointerType === "touch" && soZoom > 1.01){
+    const now = Date.now();
+    if(now - soLastTap < 350){ soReset(); soLastTap = 0; }
+    else soLastTap = now;
+  }
+}
+soOverlay.addEventListener("pointerup", soEndPointer);
+soOverlay.addEventListener("pointercancel", soEndPointer);
+soOverlay.addEventListener("dblclick", e=>{ e.preventDefault(); soReset(); });
 document.addEventListener("keydown", e=>{ if(e.key === "Escape" && $("shareOverlay") && !$("shareOverlay").classList.contains("hidden")) closeShareOverlay(); });
 $("shareStop").onclick = stopShare;
 $("callLeave").onclick = ()=>{
@@ -5216,8 +5315,14 @@ function wireDataChannel(dc, pc){
       try{
         if(!p2p.remoteId) p2p.remoteId = stablePeerId(m.name);
         p2p.remoteName = m.name;
-        /* реальная аватарка собеседника — прилетела вместе с hello */
-        if(p2p.remoteId && m.avatar){ USERS[p2p.remoteId] = USERS[p2p.remoteId] || {id:p2p.remoteId, name:m.name, g:["#2bd97c","#22d3ee"], status:"online", p2p:true}; if(USERS[p2p.remoteId].avatar !== m.avatar){ USERS[p2p.remoteId].avatar = m.avatar; saveAccount(); renderChannels(); renderMessages(); } }
+        /* реальные аватарка и тег собеседника — прилетели вместе с hello */
+        if(p2p.remoteId && (m.avatar || m.tag)){
+          USERS[p2p.remoteId] = USERS[p2p.remoteId] || {id:p2p.remoteId, name:m.name, g:["#2bd97c","#22d3ee"], status:"online", p2p:true};
+          let ch = false;
+          if(m.avatar && USERS[p2p.remoteId].avatar !== m.avatar){ USERS[p2p.remoteId].avatar = m.avatar; ch = true; }
+          if(m.tag && USERS[p2p.remoteId].tag !== m.tag){ USERS[p2p.remoteId].tag = m.tag; ch = true; }
+          if(ch){ try{ saveAccount(); renderChannels(); renderMessages(); }catch(e){} }
+        }
         const recovering = p2p.recovering || p2p.dcDead;
         p2p.recovering = false; p2p.dcDead = false;
         if(recovering){ toast("Связь восстановлена — продолжаем"); }
@@ -5228,7 +5333,7 @@ function wireDataChannel(dc, pc){
         if(call && call.ringing && !call.roomId){ call.ringing = false; renderCall(); }
         if(p2p.autoFriend && !FRIENDS[p2p.remoteId]){ p2p.autoFriend = false; sendFriendReq(p2p.remoteId); }
         if(p2p.pendingAction === "call" && USERS[p2p.remoteId]){ p2p.pendingAction = null; callFriend(p2p.remoteId); }
-        if(!p2p.helloSent){ p2p.helloSent = true; try{ dc.send(JSON.stringify({type:"hello", name: ME.name, avatar: ME.avatar||null})); }catch(e){} }
+        if(!p2p.helloSent){ p2p.helloSent = true; try{ dc.send(JSON.stringify({type:"hello", name: ME.name, avatar: ME.avatar||null, tag: (ME.tagByServer ? (ME.tagByServer[activeServerId] || Object.values(ME.tagByServer)[0] || null) : null)})); }catch(e){} }
         flushPendingP2P();
         p2pStatusText(`Соединение активно: <b style="color:var(--green)">${esc(m.name)}</b> · прямой канал`);
         if(!recovering) toast(`P2P-связь установлена с <b>${esc(m.name)}</b> — компьютер ↔ компьютер, без сервера`);
@@ -5310,7 +5415,7 @@ function wireDataChannel(dc, pc){
     }
   };
   dc.onopen = ()=>{
-    if(p2p && p2p.pc === pc){ p2p.dcDead = false; p2p.lastPong = Date.now(); if(!p2p.helloSent){ p2p.helloSent = true; try{ dc.send(JSON.stringify({type:"hello", name: ME.name, avatar: ME.avatar||null})); }catch(e){} } }
+    if(p2p && p2p.pc === pc){ p2p.dcDead = false; p2p.lastPong = Date.now(); if(!p2p.helloSent){ p2p.helloSent = true; try{ dc.send(JSON.stringify({type:"hello", name: ME.name, avatar: ME.avatar||null, tag: (ME.tagByServer ? (ME.tagByServer[activeServerId] || Object.values(ME.tagByServer)[0] || null) : null)})); }catch(e){} } }
   };
   dc.onclose = ()=>{
     if(p2p && p2p.pc === pc){
@@ -5604,7 +5709,8 @@ async function netBeat(){
   const j = await netFetch("/api/net-announce", {nick: ME.name, port: parseInt(location.port||"0",10)||0,
     game: ME.game||null, gameSince: ME.gameSince||0,
     status_text: st?st.text:null, away: st?st.away:false, awaySince: st&&st.awaySince?Math.floor(st.awaySince/1000):0,
-    avatar: ME.avatar||null}, 6000);
+    avatar: ME.avatar||null,
+    tag: (ME.tagByServer ? (ME.tagByServer[activeServerId] || Object.values(ME.tagByServer)[0] || null) : null)}, 6000);
   if(j && j.ok){
     netFails = 0;
     if(!netUp){
@@ -5642,7 +5748,7 @@ async function netPeersRefresh(){
     netGame = {};
     for(const p of netPeers){ netGame[String(p.nick||"").toLowerCase()] = {game:p.game||null, gameSince:p.gameSince||0}; }
     netStatus = {};
-    let avChanged = false;
+    let metaChanged = false;
     for(const p of netPeers){
       const k = String(p.nick||"").toLowerCase();
       netStatus[k] = {text:p.status_text||null, away:!!p.away, awaySince:p.awaySince||0};
@@ -5650,11 +5756,20 @@ async function netPeersRefresh(){
          даже когда он офлайн: «был(а) со статусом …» */
       if(p.status_text || p.away) lastStatuses[k] = {text:p.status_text, away:!!p.away, awaySince:p.awaySince||0, at:Date.now()};
       else delete lastStatuses[k];
-      /* реальная аватарка абонента — прилетела с его пульса на маяке */
-      const uid = Object.keys(USERS).find(x=>USERS[x] && String(USERS[x].name||"").toLowerCase() === k);
-      if(uid && p.avatar && USERS[uid].avatar !== p.avatar){ USERS[uid].avatar = p.avatar; avChanged = true; }
+      /* реальная аватарка и тег абонента — прилетели с его пульса на маяке.
+         Если абонента ещё нет в USERS (например, просто видели его в сети) —
+         заводим запись по стабильному id, чтобы аватарка/тег применились. */
+      let uid = Object.keys(USERS).find(x=>USERS[x] && String(USERS[x].name||"").toLowerCase() === k);
+      if(!uid && (p.avatar || p.tag)){
+        uid = stablePeerId(p.nick);
+        if(!USERS[uid]) USERS[uid] = {id:uid, name:p.nick, g:["#5865F2","#22d3ee"], status:"online", p2p:true};
+      }
+      if(uid){
+        if(p.avatar && USERS[uid].avatar !== p.avatar){ USERS[uid].avatar = p.avatar; metaChanged = true; }
+        if(p.tag && USERS[uid].tag !== p.tag){ USERS[uid].tag = p.tag; metaChanged = true; }
+      }
     }
-    if(avChanged){ try{ saveAccount(); }catch(e){} }
+    if(metaChanged){ try{ saveAccount(); }catch(e){} }
     saveLastStatuses();
     /* статусы друзей «в сети / не в сети» — в реальном времени от маяка.
        Только когда маяк отвечает: при его сне статусы не трогаем, чтобы
@@ -6807,7 +6922,13 @@ $("p2pCopyAnswer").onclick = ()=>{ const v = $("p2pAnswerOut").value; if(v) copy
 
 /* — экран и файлы по P2P — */
 function p2pSendShare(){
-  if(!share || !share.real || !share.stream || !p2p || !p2p.pc) return;
+  if(!share || !share.real || !share.stream) return;
+  /* без живого P2P-канала трансляцию физически некому показать — говорим честно,
+     а не молча ждём. Канал бывает и через маяк (net-offer), p2p.pc есть в обоих случаях. */
+  if(!p2p || !p2p.pc || !p2p.dc || p2p.dc.readyState !== "open"){
+    toast("Экран захвачен, но P2P-канал ещё не открыт — собеседник пока не видит трансляцию. Как только канал поднимется, экран уйдёт сам.");
+    return;
+  }
   try{
     if(!p2p.remoteTrackSent){
       share.stream.getVideoTracks().forEach(t=>p2p.pc.addTrack(t, share.stream));
