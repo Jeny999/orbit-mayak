@@ -385,6 +385,30 @@ class NetRoutes:
             return False, "limit"
         return True, ""
 
+    def _srv_push_update(self, sid, exclude_nick="", deleted=False, members=None):
+        """Уведомить всех участников сервера (кроме exclude), что состав/имя
+        изменились — клиенты сразу обновят список участников (update_user_list).
+        deleted=True — владелец удалил сервер, клиенты уберут его локально.
+        При удалении сервера реестр уже пуст — участников передаём явно."""
+        with NET_LOCK:
+            s = NET_SERVERS.get(sid)
+            if s is not None:
+                nicks = [k for k in s["members"]]
+            else:
+                nicks = [k for k in (members or [])]
+        ex = (exclude_nick or "").lower()
+        for k in nicks:
+            if k == ex:
+                continue
+            with NET_LOCK:
+                NET_QUEUES.setdefault(k, []).append({
+                    "type": "srv-update", "from": "",
+                    "data": {"sid": sid, "del": bool(deleted)}, "ts": time.time(),
+                })
+                cond = _cond(k)
+            with cond:
+                cond.notify_all()
+
     def net_srv_create(self, body):
         """Владелец регистрирует сервер (или обновляет имя/значок/приглашение)."""
         sid = _clean_sid(body.get("sid"))
@@ -417,6 +441,7 @@ class NetRoutes:
             s["lastAct"] = now
             s["members"][nick.lower()] = {"nick": nick,
                                           "joinedAt": s["members"].get(nick.lower(), {}).get("joinedAt", now)}
+        self._srv_push_update(sid, exclude_nick=nick)
         return self._json({"ok": True, "sid": sid})
 
     def net_srv_join(self, body):
@@ -441,6 +466,7 @@ class NetRoutes:
                 s["invUsed"] = s.get("invUsed", 0) + 1
             s["members"][nick.lower()] = {"nick": nick,
                                           "joinedAt": s["members"].get(nick.lower(), {}).get("joinedAt", now)}
+        self._srv_push_update(sid, exclude_nick=nick)
         return self._json({"ok": True, "sid": sid})
 
     def net_srv_leave(self, body):
@@ -452,6 +478,7 @@ class NetRoutes:
             if s:
                 s["lastAct"] = time.time()
                 s["members"].pop(nick.lower(), None)
+        self._srv_push_update(sid, exclude_nick=nick)
         return self._json({"ok": True})
 
     def net_srv_delete(self, body):
@@ -461,7 +488,10 @@ class NetRoutes:
         with NET_LOCK:
             s = NET_SERVERS.get(sid)
             if s and s.get("ownerNick") == nick:
+                # участников запоминаем ДО удаления — чтобы все получили srv-update del
+                members = list(s["members"].keys())
                 NET_SERVERS.pop(sid, None)
+        self._srv_push_update(sid, deleted=True, members=members)
         return self._json({"ok": True})
 
     def net_srv_get(self, body):

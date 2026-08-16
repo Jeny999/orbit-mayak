@@ -985,6 +985,7 @@
       <p class="mNote">Перетащи файл или нажми на область. <b style="color:var(--text)">Лимит: 3 ГБ на файл</b> — в 120 раз больше, чем у Discord (25 МБ).</p>
       <div id="touchPick" class="touchPick" hidden>
         <button class="btn primary" id="pickCam">📷 Снять фото</button>
+        <button class="btn ghost" id="pickVid">🎥 Снять видео</button>
         <button class="btn ghost" id="pickImg">🖼 Выбрать фото</button>
         <button class="btn ghost" id="pickFile">📁 Файл</button>
       </div>
@@ -1462,8 +1463,10 @@
 <audio id="p2pAudio" autoplay style="display:none"></audio>
 <div id="lightbox" class="hidden"><img id="lightboxImg" alt=""><button id="lightboxClose"><span class="ic-svg" data-ic="x"></span></button></div>
 
-<input type="file" id="fileInput" hidden>
+<input type="file" id="fileInput" accept="*/*" hidden>
+<input type="file" id="imgInput" accept="image/*" hidden>
 <input type="file" id="camInput" accept="image/*" capture="environment" hidden>
+<input type="file" id="vidInput" accept="video/*" capture="environment" hidden>
 <input type="file" id="stickerImgInput" accept="image/*" hidden>
 <input type="file" id="avatarInput" accept="image/*" hidden>
 
@@ -3429,9 +3432,12 @@ function openFileModal(){
   openModal("modalFiles");
 }
 $("pickCam").onclick = ()=>$("camInput").click();
-$("pickImg").onclick = ()=>$("fileInput").click();
+$("pickVid").onclick = ()=>$("vidInput").click();
+$("pickImg").onclick = ()=>$("imgInput").click();
 $("pickFile").onclick = ()=>$("fileInput").click();
-$("camInput").onchange = e=>{ startTransfer(e.target.files[0]); e.target.value=""; };
+$("camInput").onchange = e=>{ const f = e.target.files[0]; e.target.value=""; if(f) startTransfer(f); };
+$("vidInput").onchange = e=>{ const f = e.target.files[0]; e.target.value=""; if(f) startTransfer(f); };
+$("imgInput").onchange = e=>{ const f = e.target.files[0]; e.target.value=""; if(f) startTransfer(f); };
 function renderFileModal(state){
   $("drop").style.display = state==="idle" ? "flex" : "none";
   $("transferCard").classList.toggle("show", state==="transfer");
@@ -5154,7 +5160,7 @@ function renderCall(){
   if(share){
     const isCam = share.mode === "cam";
     $("shareMode").textContent = share.remote ? (isCam?`камера: ${share.remoteName||"P2P"}`:`просмотр: ${share.remoteName||"P2P"}`) : (isCam?"твоя камера":opt.label);
-    $("shareModeTag").textContent = isCam ? "КАМЕРА" : (share.remote ? "ВХОДЯЩАЯ" : (share.demo ? "ДЕМО" : opt.label));
+    $("shareModeTag").textContent = isCam ? "КАМЕРА" : (share.remote ? "ВХОДЯЩАЯ" : opt.label);
     $("shareSpecs").textContent = (share.remote || isCam) ? "P2P · WebRTC" : ((share.q||"1080p")+" · "+(share.fps||"60")+" fps");
     if(share.stream && sv){ sv.srcObject = share.stream; sv.style.display = "block"; $("shareFakeUI").style.display = "none"; }
     else if(sv){ sv.srcObject = null; sv.style.display = "none"; $("shareFakeUI").style.display = ""; }
@@ -5922,113 +5928,6 @@ function renderShareOpts(){
     </div>`).join("");
   $("shareOpts").querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{ shareSel=b.dataset.opt; renderShareOpts(); });
 }
-/* Когда системный захват экрана недоступен (iPhone Safari и т.п.) — рисуем
-   живой анимированный экран ТЕЛЕФОНА на canvas (статус-бар с часами, виджет
-   времени, сетка приложений, док) и отдаём его как НАСТОЯЩИЙ видеопоток:
-   собеседник видит трансляцию, она идёт по WebRTC до плитки звонка. */
-function makeDemoShareStream(){
-  try{
-    const cv = document.createElement("canvas");
-    cv.width = 540; cv.height = 960;
-    const ctx = cv.getContext("2d");
-    if(!ctx || !cv.captureStream) return null;
-    const stream = cv.captureStream(12);
-    const t0 = Date.now();
-    const MONTHS = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
-    const DAYS = ["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"];
-    const APPS = [["Чаты","💬"],["Звонки","📞"],["Фото","🖼"],["Камера","📷"],
-                  ["Музыка","🎵"],["Карты","🗺"],["Погода","⛅"],["Часы","⏰"],
-                  ["Файлы","📁"],["Игры","🎮"],["Настройки","⚙️"],["Orbit","🔵"]];
-    const DOCK = [["Телефон","📱"],["Сообщения","💬"],["Браузер","🌐"],["Почта","✉️"]];
-    let run = true, raf = 0;
-    function frame(){
-      if(!run) return;
-      const t = (Date.now()-t0)/1000;
-      const now = new Date();
-      /* — обои: глубокий градиент + дрейфующие светящиеся пятна — */
-      const g = ctx.createLinearGradient(0,0,540,960);
-      g.addColorStop(0,"#1b1440"); g.addColorStop(.55,"#251b52"); g.addColorStop(1,"#0f1b36");
-      ctx.fillStyle = g; ctx.fillRect(0,0,540,960);
-      ctx.fillStyle = "rgba(139,92,246,0.30)";
-      ctx.beginPath(); ctx.arc(420+Math.sin(t*0.3)*18, 250+Math.cos(t*0.24)*14, 150, 0, 7); ctx.fill();
-      ctx.fillStyle = "rgba(34,211,238,0.20)";
-      ctx.beginPath(); ctx.arc(120+Math.cos(t*0.21)*14, 660+Math.sin(t*0.29)*18, 110, 0, 7); ctx.fill();
-      ctx.fillStyle = "rgba(251,113,133,0.12)";
-      ctx.beginPath(); ctx.arc(60+Math.sin(t*0.18)*10, 300+Math.cos(t*0.22)*10, 70, 0, 7); ctx.fill();
-      /* — статус-бар: время, сигнал, батарея — */
-      ctx.fillStyle = "rgba(255,255,255,0.92)";
-      ctx.font = "600 24px 'Segoe UI',sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillText(String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"), 34, 46);
-      for(let i=0;i<4;i++){
-        const h = 6+i*3.4;
-        ctx.fillStyle = i<3 ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.35)";
-        ctx.fillRect(404+i*9, 42-h, 5.5, h);
-      }
-      const bLvl = 0.7 + 0.2*(0.5+0.5*Math.sin(t*0.15));
-      ctx.fillStyle = "rgba(255,255,255,0.5)";
-      ctx.fillRect(450, 34, 46, 22);
-      ctx.fillStyle = "rgba(255,255,255,0.95)";
-      ctx.fillRect(452, 36, 42*bLvl, 18);
-      ctx.fillRect(496, 40, 3, 10);
-      /* — виджет времени по центру — */
-      ctx.textAlign = "center";
-      ctx.fillStyle = "rgba(255,255,255,0.96)";
-      ctx.font = "600 92px 'Segoe UI',sans-serif";
-      ctx.fillText(String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"), 270, 265);
-      ctx.fillStyle = "rgba(255,255,255,0.62)";
-      ctx.font = "26px 'Segoe UI',sans-serif";
-      ctx.fillText(DAYS[now.getDay()]+" · "+now.getDate()+" "+MONTHS[now.getMonth()], 270, 305);
-      ctx.fillStyle = "rgba(255,255,255,0.32)";
-      ctx.font = "19px 'Segoe UI',sans-serif";
-      ctx.fillText("Киев · "+String(now.getSeconds()).padStart(2,"0")+" сек", 270, 334);
-      /* — сетка приложений (4×3) — */
-      ctx.font = "24px 'Segoe UI',sans-serif";
-      const gridY = 470, cellW = 540/4;
-      APPS.forEach((a,i)=>{
-        const col = i%4, row = (i/4)|0;
-        const x = cellW*col + cellW/2, y = gridY + row*122;
-        const bob = a[1]==="🔵" ? Math.sin(t*2.2)*4 : 0;
-        ctx.fillStyle = "rgba(255,255,255,0.09)";
-        ctx.beginPath();
-        if(ctx.roundRect) ctx.roundRect(x-44, y-42+bob, 88, 88, 22); else ctx.rect(x-44, y-42+bob, 88, 88);
-        ctx.fill();
-        if(a[1]==="🔵"){
-          ctx.strokeStyle = "rgba(34,211,238,0.55)"; ctx.lineWidth = 2;
-          ctx.beginPath();
-          if(ctx.roundRect) ctx.roundRect(x-44, y-42+bob, 88, 88, 22); else ctx.rect(x-44, y-42+bob, 88, 88);
-          ctx.stroke();
-        }
-        ctx.fillText(a[1], x, y+bob);
-        ctx.fillStyle = "rgba(255,255,255,0.82)";
-        ctx.font = "19px 'Segoe UI',sans-serif";
-        ctx.fillText(a[0], x, y+64+bob);
-        ctx.font = "24px 'Segoe UI',sans-serif";
-      });
-      /* — док — */
-      ctx.fillStyle = "rgba(255,255,255,0.10)";
-      ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(36, 838, 468, 92, 26); else ctx.rect(36, 838, 468, 92); ctx.fill();
-      DOCK.forEach((a,i)=>{
-        const x = 36 + 468*(i+0.5)/4, y = 886;
-        ctx.fillStyle = "rgba(255,255,255,0.12)";
-        ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x-38, y-38, 76, 76, 20); else ctx.rect(x-38, y-38, 76, 76); ctx.fill();
-        ctx.fillStyle = "#fff";
-        ctx.font = "34px 'Segoe UI',sans-serif";
-        ctx.fillText(a[1], x, y+8);
-      });
-      /* — подпись и домашняя полоска — */
-      ctx.fillStyle = "rgba(255,255,255,0.28)";
-      ctx.font = "15px 'Segoe UI',sans-serif";
-      ctx.fillText("Orbit · демо-трансляция", 270, 948);
-      ctx.fillStyle = "rgba(255,255,255,0.75)";
-      ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(210, 956, 120, 6, 3); else ctx.rect(210, 956, 120, 6); ctx.fill();
-      raf = requestAnimationFrame(frame);
-    }
-    raf = requestAnimationFrame(frame);
-    stream.getVideoTracks().forEach(tr=>{ tr.addEventListener("ended", ()=>{ run = false; cancelAnimationFrame(raf); }); });
-    return stream;
-  }catch(e){ return null; }
-}
 function stopShare(){
   /* в комнатном звонке «Остановить» гасит свою трансляцию всем участникам */
   if(call && call.roomId && callRoom){ roomStopShare(); return; }
@@ -6060,28 +5959,22 @@ $("shareStart").onclick = async ()=>{
   const cons = {video:{displaySurface:surf, width:{ideal:widthMap[shareQ]||1920}, frameRate:{ideal:+shareFps}}, audio:false};
   let stream = null;
   try{
-    if(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia){
-      stream = await navigator.mediaDevices.getDisplayMedia(cons);
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia){
+      throw new Error("getDisplayMedia недоступен");
     }
-  }catch(e){ stream = null; }
-  if(!stream){
-    /* системный захват недоступен — рисуем анимированный экран на canvas и шлём
-       его как настоящий видеопоток: собеседник видит трансляцию, а не пустоту */
-    const demoStream = makeDemoShareStream();
-    if(demoStream){
-      shareStream = demoStream;
-      share = {mode:shareSel, startedAt:Date.now(), real:true, demo:true, stream:demoStream, q:shareQ, fps:shareFps};
-      demoStream.getVideoTracks().forEach(tr=>tr.addEventListener("ended", ()=>{ if(share && share.real){ stopShare(); } }));
-      closeModal(); renderCall();
-      p2pSendShare();
-      toast(`Трансляция (демо-видео): <b>${label}</b> — системный захват в этом браузере недоступен${isTouchDev ? " (iPhone Safari)" : ""}, идёт анимированный экран. На Android/ПК будет настоящий.`);
-      return;
-    }
-    share = {mode:shareSel, startedAt:Date.now(), real:false, q:shareQ, fps:shareFps};
-    closeModal(); renderCall();
-    toast(`Трансляция (демо): <b>${label}</b> — реальный захват недоступен в этом браузере${isTouchDev ? " (на iPhone Safari нет getDisplayMedia — включи камеру или шэрь с Android/ПК)" : " (разреши доступ в системе)"}`);
+    /* реальный захват экрана через WebRTC: Android/Chrome — весь экран, ПК — окно/вкладка */
+    stream = await navigator.mediaDevices.getDisplayMedia(cons);
+  }catch(e){
+    /* телефон/браузер отказал или ограничил доступ к экрану — честно сообщаем,
+       ничего не рисуем и не шлём (никаких фейковых окон вместо реального экрана) */
+    const why = !navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia
+      ? (isTouchDev ? "твой браузер не поддерживает захват экрана (getDisplayMedia). Включи камеру или шэрь с Android/ПК" : "браузер не поддерживает захват экрана (getDisplayMedia)")
+      : (e && e.name === "NotAllowedError" ? "доступ к экрану отклонён — разреши его в системном окне и попробуй снова" : "доступ к экрану недоступен или был отменён");
+    toast(`Трансляция не началась: ${why}`);
+    sysNotify("Orbit · трансляция экрана", `Не удалось начать трансляцию: ${why}`);
     return;
   }
+  if(!stream) return;
   shareStream = stream;
   share = {mode:shareSel, startedAt:Date.now(), real:true, stream, q:shareQ, fps:shareFps};
   stream.getVideoTracks().forEach(tr=>tr.addEventListener("ended", ()=>{ if(share && share.real){ stopShare(); } }));
@@ -7474,6 +7367,25 @@ async function netPollLoop(){
               closeCallWindow();
             }
           }
+          else if(m.type === "srv-update"){
+            /* состав/имя сервера изменились (кто-то вошёл/вышел/владелец переименовал
+               или удалил) — обновляем список участников у всех на лету */
+            const d = m.data||{};
+            if(!d.sid) continue;
+            if(d.del){
+              if(SERVERS[d.sid]){
+                const nm = SERVERS[d.sid].name;
+                delete SERVERS[d.sid];
+                if(mode === "server" && activeServerId === d.sid) switchToHome();
+                saveAccount(); renderRail(); renderChannels(); renderMessages();
+                toast(`Сервер <b>${esc(nm)}</b> удалён владельцем`);
+              }
+            } else if(SERVERS[d.sid]){
+              srvSyncMembers(d.sid, true);
+              renderRail();
+              if(mode === "server" && activeServerId === d.sid) renderMembers();
+            }
+          }
         }catch(e){}
       }
     }
@@ -8224,6 +8136,14 @@ function vibrateRing(){
   try{ if(navigator.vibrate) navigator.vibrate([200, 110, 200, 110, 400]); }catch(e){}
 }
 /* системное уведомление звонка: с вибрацией — срабатывает, даже если вкладка в фоне */
+/* системное уведомление (уведомления ОС/браузера) с запросом разрешения при первом разе */
+function sysNotify(title, body){
+  try{
+    if(!("Notification" in window)) return;
+    if(Notification.permission === "default"){ Notification.requestPermission().catch(()=>{}); return; }
+    if(Notification.permission === "granted") new Notification(title, {body, tag:"orbit-"+Date.now(), vibrate:[80,40,80]});
+  }catch(_){}
+}
 function notifyCallBrowser(name){
   if(isDND() || isQuietHours()) return;
   if(desktopMode) return;   // у настольной версии свой тост звонка
