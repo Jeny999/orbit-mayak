@@ -82,6 +82,9 @@
   .srv.active .pill{height:24px}
   .srv .badge{position:absolute;top:-5px;right:-6px;background:var(--red);color:#fff;font-size:10px;font-weight:700;
     min-width:17px;height:17px;border-radius:9px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg1)}
+  .srv .olCnt{position:absolute;bottom:-5px;right:-6px;background:var(--green);color:#04251a;font-size:10px;font-weight:700;
+    min-width:17px;height:17px;border-radius:9px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg1);padding:0 4px;cursor:pointer}
+  .srv .olCnt:hover{filter:brightness(1.18);transform:scale(1.12)}
   #rail .sep{width:32px;height:2px;border-radius:1px;background:var(--line);flex:none}
   .srv.add{background:transparent;border:2px dashed #2c3345;color:var(--faint);font-size:22px}
   .srv.add:hover{border-color:var(--green);color:var(--green);background:transparent}
@@ -302,6 +305,8 @@
   #membersHead{height:48px;flex:none;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid var(--line);
     font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--faint)}
   #membersList{flex:1;overflow-y:auto;padding:12px 10px}
+  #membersHead .btn{display:inline-flex;align-items:center;gap:5px;text-transform:none;letter-spacing:0}
+  #membersHead .btn .ic-svg{width:13px;height:13px}
   .roleGrp{color:var(--faint);font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin:14px 6px 6px}
   .roleGrp:first-child{margin-top:0}
   .member{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;cursor:pointer}
@@ -681,6 +686,7 @@
   .roleRow:last-child{border-bottom:0}
   .roleRow .nm{font-size:13px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .roleRow select{background:var(--bg3);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12.5px;max-width:175px;cursor:pointer}
+  #svInvOpts select{background:var(--bg3);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12.5px;flex:1;min-width:0;cursor:pointer}
   /* ============ РЕАКЦИИ НА СООБЩЕНИЯ ============ */
   .reactRow{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:4px}
   .reactChip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--bg3);color:var(--muted);border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:600;cursor:pointer;transition:border-color .12s}
@@ -1237,6 +1243,12 @@
         <label>Приглашение по ссылке</label>
         <p class="mNote" style="margin:0 0 10px">Кинь ссылку другу в любой чат — он откроет её и вступит на сервер. Маяк запомнит, кто на сервере.</p>
         <div class="invRow"><input id="svInvLink" readonly onclick="this.select()"><button class="btn primary" id="svInvCopy" title="Скопировать">Копировать</button></div>
+        <div id="svInvOpts" style="display:none;gap:10px;margin-top:10px">
+          <select id="svInvExp" title="Срок действия ссылки"></select>
+          <select id="svInvMax" title="Лимит вступлений"></select>
+        </div>
+        <button class="btn ghost" id="svInvSave" style="display:none;margin-top:8px;width:100%">Применить настройки ссылки</button>
+        <p class="mNote" id="svInvInfo" style="margin:8px 0 0"></p>
       </div>
       <div class="field" style="border-top:1px solid var(--line);padding-top:14px;margin-top:18px">
         <label>Общий сервер</label>
@@ -1994,7 +2006,11 @@ function enterApp(){
   netPollLoop();
   /* серверы: вступить по ссылке ?srv= из URL + вернуть составы с кэша */
   srvRestoreAll();
-  setInterval(()=>{ if(mode === "server" && activeServerId && SERVERS[activeServerId] && SERVERS[activeServerId].remote) srvSyncMembers(activeServerId, true); }, 30000);
+  /* каждые 30 сек: составы всех серверов с маяка + живой счётчик онлайн на плитках */
+  setInterval(()=>{
+    for(const sid of Object.keys(SERVERS)){ if(SERVERS[sid] && SERVERS[sid].remote) srvSyncMembers(sid, true); }
+    renderRail();
+  }, 30000);
   /* при старте сами подключаемся к друзьям через маяк — очередь доставится */
   setTimeout(netReconnectAll, 5000);
   setTimeout(()=>toast(`Добро пожаловать в <b>Orbit</b>, ${esc(ME.name)}`),400);
@@ -2394,11 +2410,28 @@ function closeTagPop(){ $("tagPop").classList.remove("open"); }
 document.addEventListener("click",e=>{ if(!e.target.closest("#tagPop")) closeTagPop(); });
 
 /* ================= РЕЙЛ ================= */
+/* сколько человек сейчас в сети на сервере (с маяка: члены с online + ты) */
+function srvOnlineCount(s){
+  if(!s) return 0;
+  const meLow = String(ME.name||"").toLowerCase();
+  if(s.members && s.members.length){
+    return s.members.filter(m=>{
+      const low = String(m.nick||"").toLowerCase();
+      if(low === meLow) return true;
+      if(m.online) return true;
+      const uid = Object.keys(USERS).find(x=>USERS[x] && String(USERS[x].name||"").toLowerCase()===low);
+      return !!(uid && USERS[uid].status === "online");
+    }).length;
+  }
+  return (s.online||[]).length;
+}
 function renderRail(){
   const el = $("rail");
-  const srvBtns = Object.values(SERVERS).map(s=>`
-    <button class="srv ${mode==="server"&&activeServerId===s.id?"active":""}" data-srv="${s.id}" title="${s.name}" style="${mode==="server"&&activeServerId===s.id?"background:linear-gradient(135deg,"+s.grad[0]+","+s.grad[1]+")":""}">
-      <span class="pill"></span>${s.icon}</button>`).join("");
+  const srvBtns = Object.values(SERVERS).map(s=>{
+    const on = srvOnlineCount(s);
+    return `<button class="srv ${mode==="server"&&activeServerId===s.id?"active":""}" data-srv="${s.id}" title="${s.name} — в сети: ${on}" style="${mode==="server"&&activeServerId===s.id?"background:linear-gradient(135deg,"+s.grad[0]+","+s.grad[1]+")":""}">
+      <span class="pill"></span>${s.icon}${on>0?`<span class="olCnt" data-oln="${s.id}" title="В сети: ${on} — открыть участников">${on>99?"99+":on}</span>`:""}</button>`;
+  }).join("");
   el.innerHTML = `
     <button class="srv home ${mode==="home"?"active":""}" id="homeBtn" title="Дом — друзья и личные сообщения">
       <span class="pill"></span>${ic("home")}</button>
@@ -2408,6 +2441,18 @@ function renderRail(){
     <button class="srv add" id="addServer" title="Создать новый сервер">${ic("plus")}</button>`;
   $("homeBtn").onclick = ()=>{ switchToHome(); };
   el.querySelectorAll("[data-srv]").forEach(b=>b.onclick=()=>switchToServer(b.dataset.srv));
+  /* клик по счётчику онлайн — переход на сервер и открытие списка участников */
+  el.querySelectorAll("[data-oln]").forEach(b=>{
+    b.onclick = e=>{
+      e.stopPropagation();
+      const sid = b.dataset.oln;
+      if(mode !== "server" || activeServerId !== sid) switchToServer(sid);
+      const m = $("members");
+      m.classList.remove("hidden");
+      if(matchMedia("(max-width:900px)").matches){ m.classList.add("mobOpen"); $("server").classList.remove("mobOpen"); }
+      renderMembers();
+    };
+  });
   $("addServer").onclick = openServerCreate;
 }
 
@@ -3169,8 +3214,10 @@ function renderMembers(){
   el.innerHTML = `
     <div class="roleGrp">В сети — ${online.length}</div>${online.map(row).join("")}`+
     `<div class="roleGrp">Офлайн — ${offline.length}</div>${offline.map(row).join("")}`;
-  $("membersHead").innerHTML = `Участники ${s.name} — <span id="mCount"></span>`;
+  $("membersHead").innerHTML = `Участники ${s.name} — <span id="mCount"></span>` +
+    `<button class="btn primary" id="svInvHeadBtn" style="margin-left:auto;padding:5px 10px;font-size:12px;flex:none" title="Скопировать ссылку-приглашение — отправить другу">${ic("link")} Пригласить</button>`;
   $("mCount").textContent = list.length;
+  const ib = $("svInvHeadBtn"); if(ib) ib.onclick = ()=>{ copyText(serverInviteURL(activeServerId)); toast("Ссылка-приглашение скопирована — отправь её другу"); };
   el.querySelectorAll(".member").forEach(m=>{ const uid = m.dataset.uid; if(uid) m.onclick=()=>{ renderProfile(uid); openModal("modalProfile"); }; });
 }
 
@@ -3952,8 +3999,14 @@ function openServerSettings(){
   $("svInvCopy").onclick = ()=>{ copyText($("svInvLink").value); toast("Ссылка-приглашение скопирована — отправь её другу"); };
   $("svLeave").style.display = (BASE_SERVERS.includes(activeServerId) || isServerOwner(s)) ? "none" : "block";
   $("svLeave").onclick = leaveServer;
-  /* роли участников — только владелец */
+  /* настройки ссылки: срок действия + лимит вступлений (только владелец) */
   const own = isServerOwner(s);
+  fillInvSelect($("svInvExp"), [[0,"Без срока действия"],[1800,"30 минут"],[3600,"1 час"],[86400,"24 часа"],[604800,"7 дней"],[2592000,"30 дней"]], s.invExp ? Math.max(0, Math.round((s.invExp-Date.now())/1000)) : 0);
+  fillInvSelect($("svInvMax"), [[0,"Без лимита"],[1,"1 вступление (одноразовая)"],[5,"5 вступлений"],[10,"10 вступлений"],[25,"25 вступлений"]], s.invMax||0);
+  $("svInvOpts").style.display = own ? "flex" : "none";
+  $("svInvSave").style.display = own ? "" : "none";
+  $("svInvSave").onclick = saveInviteSettings;
+  renderInvInfo(s);
   const rb = $("svRolesBox");
   if(rb){ rb.style.display = own ? "" : "none"; if(own) renderServerRoles(); }
   renderServerActivity();
@@ -4145,23 +4198,66 @@ function serverInviteURL(sid){
   /* ссылку строим от основного маяка (Render) — её можно кинуть в любой чат */
   return netServerMain() + "/?srv=" + sid;
 }
-/* владелец регистрирует сервер на маяке (или обновляет имя/значок) */
+/* ссылка заблокирована: истекла или исчерпан лимит вступлений (s.invExp/invMax — в мс локально) */
+function invBlocked(s){
+  if(!s) return false;
+  if(s.invExp && Date.now() > s.invExp) return true;
+  if(s.invMax && (s.invUsed||0) >= s.invMax) return true;
+  return false;
+}
+function invFailMsg(err, s){
+  const now = Date.now();
+  if(err === "expired" || (s && s.invExp && now > s.invExp)) return "Срок действия ссылки-приглашения истёк — попроси владельца обновить её";
+  if(err === "limit" || (s && s.invMax && (s.invUsed||0) >= s.invMax)) return "Лимит вступлений по этой ссылке исчерпан — попроси владельца обновить её";
+  if(err === "сервер не найден") return "Сервер по этой ссылке больше не существует — владелец удалил его";
+  return "Маяк не ответил — попробуй ещё раз позже";
+}
+function fillInvSelect(sel, opts, cur){
+  if(!sel) return;
+  sel.innerHTML = opts.map(o=>`<option value="${o[0]}" ${cur===o[0]?"selected":""}>${o[1]}</option>`).join("");
+}
+/* статус ссылки в настройках: срок + использовано/лимит */
+function renderInvInfo(s){
+  const el = $("svInvInfo"); if(!el) return;
+  const parts = [];
+  if(s.invExp){
+    parts.push(Date.now() > s.invExp ? "⚠ срок действия истёк" : "действует до " + new Date(s.invExp).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}));
+  } else parts.push("без срока действия");
+  if(s.invMax) parts.push("вступило " + (s.invUsed||0) + " из " + s.invMax);
+  else parts.push("без лимита вступлений");
+  el.innerHTML = parts.join(" · ");
+}
+/* владелец применяет срок/лимит ссылки — уходит на маяк через srv-create */
+async function saveInviteSettings(){
+  const s = SERVERS[activeServerId]; if(!s || !isServerOwner(s)) return;
+  const exp = parseInt($("svInvExp").value||"0",10)||0;
+  const max = parseInt($("svInvMax").value||"0",10)||0;
+  s.invExp = exp ? Date.now() + exp*1000 : 0;
+  s.invMax = max;
+  s.invUsed = s.invUsed||0;
+  saveAccount();
+  const ok = await srvRegisterRemote(activeServerId);
+  renderInvInfo(s);
+  toast(ok ? "Настройки ссылки-приглашения сохранены на маяке" : "Сохранено локально, маяк не ответил — применится при следующей синхронизации");
+}
+/* владелец регистрирует сервер на маяке (или обновляет имя/значок/приглашение) */
 async function srvRegisterRemote(sid){
   const s = SERVERS[sid]; if(!s || isGuest) return false;
   try{
     const j = await netFetch("/api/srv-create", {sid, nick: ME.name, name: s.name,
-      icon: s.icon || String(s.name||"S")[0].toUpperCase(), grad: s.grad || ["#6366f1","#8b5cf6"]}, 7000);
+      icon: s.icon || String(s.name||"S")[0].toUpperCase(), grad: s.grad || ["#6366f1","#8b5cf6"],
+      invMax: s.invMax||0, invExp: s.invExp ? Math.floor(s.invExp/1000) : 0}, 7000);
     if(j && j.ok) s.remote = true;
     return !!(j && j.ok);
   }catch(e){ return false; }
 }
-/* участник вступает по ссылке-приглашению */
+/* участник вступает по ссылке-приглашению: {ok, err} — err: 'expired'|'limit'|'сервер не найден' */
 async function srvJoinRemote(sid){
-  if(isGuest) return false;
+  if(isGuest) return {ok:false};
   try{
     const j = await netFetch("/api/srv-join", {sid, nick: ME.name}, 7000);
-    return !!(j && j.ok);
-  }catch(e){ return false; }
+    return {ok: !!(j && j.ok), err: (j && j.ok) ? "" : ((j && j.error)||"net")};
+  }catch(e){ return {ok:false, err:"net"}; }
 }
 /* системная строка в общий канал сервера (как «сервер создан тобой») */
 function addServerSystemMsg(sid, html){
@@ -4192,6 +4288,10 @@ async function srvSyncMembers(sid, silent){
   s.members = j.srv.members || [];
   s.remote = true;
   if(j.srv.ownerNick) s.ownerNick = j.srv.ownerNick;
+  /* статус ссылки-приглашения с маяка (срок в секундах → мс) */
+  if(j.srv.invExp !== undefined) s.invExp = j.srv.invExp ? j.srv.invExp*1000 : 0;
+  if(j.srv.invMax !== undefined) s.invMax = j.srv.invMax||0;
+  if(j.srv.invUsed !== undefined) s.invUsed = j.srv.invUsed||0;
   const nowSet = new Set(s.members.map(m=>String(m.nick||"").toLowerCase()));
   /* ушедшие: кого раньше видели, а теперь нет (кроме себя) */
   for(const k of prev){
@@ -4221,10 +4321,13 @@ async function srvJoinByURL(sid){
   if(!sid || isGuest) return;
   /* сервер уже есть локально (кэш) — обновляем состав и открываем */
   if(SERVERS[sid]){
-    const ok = await srvJoinRemote(sid);
+    const s = SERVERS[sid];
+    if(invBlocked(s)){ toast(invFailMsg("", s)); return; }
+    const r = await srvJoinRemote(sid);
+    if(!r.ok){ toast(invFailMsg(r.err, s)); return; }
     await srvSyncMembers(sid, true);
     switchToServer(sid);
-    toast(ok ? `Сервер <b>${esc(SERVERS[sid].name)}</b> — ты снова участник` : `Сервер <b>${esc(SERVERS[sid].name)}</b> открыт из локальной копии (маяк не ответил)`);
+    toast(`Сервер <b>${esc(s.name)}</b> — ты снова участник`);
     return;
   }
   let j = null;
@@ -4235,6 +4338,8 @@ async function srvJoinByURL(sid){
   }
   const srv = j.srv;
   const id = srv.id;
+  const invInfo = {invExp: srv.invExp ? srv.invExp*1000 : 0, invMax: srv.invMax||0, invUsed: srv.invUsed||0};
+  if(invBlocked(invInfo)){ toast(invFailMsg("", invInfo)); return; }
   SERVERS[id] = {
     id, name: srv.name||"Сервер", icon: srv.icon||String(srv.name||"S")[0].toUpperCase(),
     grad: srv.grad||["#6366f1","#8b5cf6"], created:false, remote:true,
@@ -4242,13 +4347,15 @@ async function srvJoinByURL(sid){
     text:[{id:id+"-c1", name:"общий", topic:"Общий канал — общайся свободно",
       messages:[{sys:`Ты вступил(а) на сервер <b>${esc(srv.name||"Сервер")}</b> по приглашению`}], created:true}],
     voice:[{id:id+"-v1", name:"Зал 1", people:[]}],
-    members: srv.members||[], lastKnown:{}, memberSeen:{}
+    members: srv.members||[], lastKnown:{}, memberSeen:{},
+    invExp: invInfo.invExp, invMax: invInfo.invMax, invUsed: invInfo.invUsed
   };
-  const ok = await srvJoinRemote(id);
+  const r = await srvJoinRemote(id);
+  if(!r.ok){ delete SERVERS[id]; toast(invFailMsg(r.err, invInfo)); return; }
   await srvSyncMembers(id, true);
   saveAccount();
   switchToServer(id);
-  toast(ok ? `Ты на сервере <b>${esc(srv.name||"Сервер")}</b> — маяк записал тебя в участники` : "Сервер добавлен, но маяк не ответил — участники подтянутся позже");
+  toast(`Ты на сервере <b>${esc(srv.name||"Сервер")}</b> — маяк записал тебя в участники`);
 }
 /* при старте: ссылка ?srv= из URL + возврат составов всех серверов (кэш при сне маяка) */
 async function srvRestoreAll(){

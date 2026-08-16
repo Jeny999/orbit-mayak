@@ -374,13 +374,28 @@ class NetRoutes:
 
     # ——— серверы: реестр участников на маяке ———
 
+    def _srv_inv_ok(self, s, now):
+        """Проверка ссылки-приглашения: не истекла и не исчерпана.
+        Возвращает (ok, error) — error: 'expired' | 'limit'."""
+        inv_exp = s.get("invExp", 0)
+        if inv_exp and now > inv_exp:
+            return False, "expired"
+        inv_max = s.get("invMax", 0)
+        if inv_max and s.get("invUsed", 0) >= inv_max:
+            return False, "limit"
+        return True, ""
+
     def net_srv_create(self, body):
-        """Владелец регистрирует сервер (или обновляет имя/значок)."""
+        """Владелец регистрирует сервер (или обновляет имя/значок/приглашение)."""
         sid = _clean_sid(body.get("sid"))
         nick = _clean_nick(body.get("nick"))
         if not sid or not nick:
             return self._json({"ok": False, "error": "пустой sid/nick"})
         now = time.time()
+        try: inv_max = max(0, int(body.get("invMax") or 0))
+        except (TypeError, ValueError): inv_max = 0
+        try: inv_exp = max(0, int(body.get("invExp") or 0))
+        except (TypeError, ValueError): inv_exp = 0
         with NET_LOCK:
             s = NET_SERVERS.get(sid)
             if s is None:
@@ -390,19 +405,22 @@ class NetRoutes:
                      "grad": body.get("grad") or ["#6366f1", "#8b5cf6"],
                      "ownerNick": nick,
                      "members": {},
+                     "invMax": inv_max, "invExp": inv_exp, "invUsed": 0,
                      "createdAt": now, "lastAct": now}
                 NET_SERVERS[sid] = s
             if s.get("ownerNick") == nick:
                 if body.get("name"): s["name"] = str(body["name"])[:40]
                 if body.get("icon"): s["icon"] = str(body["icon"])[:4]
                 if body.get("grad"): s["grad"] = body["grad"]
+                if "invMax" in body: s["invMax"] = inv_max
+                if "invExp" in body: s["invExp"] = inv_exp
             s["lastAct"] = now
             s["members"][nick.lower()] = {"nick": nick,
                                           "joinedAt": s["members"].get(nick.lower(), {}).get("joinedAt", now)}
         return self._json({"ok": True, "sid": sid})
 
     def net_srv_join(self, body):
-        """Участник вступает по ссылке-приглашению."""
+        """Участник вступает по ссылке-приглашению (с проверкой срока и лимита)."""
         sid = _clean_sid(body.get("sid"))
         nick = _clean_nick(body.get("nick"))
         if not sid or not nick:
@@ -413,6 +431,14 @@ class NetRoutes:
             if s is None:
                 return self._json({"ok": False, "error": "сервер не найден"})
             s["lastAct"] = now
+            is_owner = s.get("ownerNick") == nick
+            if not is_owner:
+                ok, err = self._srv_inv_ok(s, now)
+                if not ok:
+                    return self._json({"ok": False, "error": err})
+            is_new = nick.lower() not in s["members"]
+            if is_new and not is_owner:
+                s["invUsed"] = s.get("invUsed", 0) + 1
             s["members"][nick.lower()] = {"nick": nick,
                                           "joinedAt": s["members"].get(nick.lower(), {}).get("joinedAt", now)}
         return self._json({"ok": True, "sid": sid})
@@ -453,7 +479,9 @@ class NetRoutes:
             return self._json({"ok": True, "srv": {
                 "id": s["id"], "name": s["name"], "icon": s["icon"],
                 "grad": s["grad"], "ownerNick": s.get("ownerNick"),
-                "members": members, "createdAt": s.get("createdAt", 0)}})
+                "members": members, "createdAt": s.get("createdAt", 0),
+                "invMax": s.get("invMax", 0), "invExp": s.get("invExp", 0),
+                "invUsed": s.get("invUsed", 0)}})
 
     def net_srv_list(self, body):
         """Серверы, в которых состоит ник (для возврата списка с кэша после сна маяка)."""
